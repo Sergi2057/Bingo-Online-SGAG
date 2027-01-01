@@ -67,6 +67,7 @@
   .qr .url { font: 800 clamp(.8rem, 1.8vh, 1.1rem) ui-monospace, monospace; word-break: break-all; color: var(--pino); margin-top: 4px; }
   .qr .instr { font-size: .8rem; font-weight: 600; color: #555; }
   .ganadores { display: grid; gap: 6px; }
+  .ganadores[hidden] { display: none; }
   .ganadores div { background: rgba(var(--oro-rgb),.13); border: 1px solid rgba(var(--oro-rgb),.4); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
   .ganadores div b { color: var(--oro); }
   .jug-cab { display: flex; justify-content: space-between; align-items: baseline; }
@@ -130,6 +131,7 @@
         <img id="qr" alt="Código QR para unirse">
         <div class="url" id="url">…</div>
       </div>
+      <div class="ganadores" id="recuperada" hidden><div></div></div>
       <div class="ganadores" id="ganadores"></div>
       <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
         <div class="jug-cab"><h3><span data-t="gente">🎅</span> Jugadores</h3><span id="nJug">0</span></div>
@@ -267,6 +269,10 @@ function pintar() {
   document.getElementById('bAuto').textContent = est.auto ? '⏸ Pausar' : '⏵ Automático';
   document.getElementById('bAuto').className = 'btn' + (est.auto ? ' oro' : '');
   document.getElementById('sSeg').value = String(est.segundos);
+
+  const faltan = (est.porRecuperar || []).length;
+  document.getElementById('recuperada').hidden = !faltan;
+  document.querySelector('#recuperada div').textContent = `♻️ Partida recuperada. Escanead el QR y tocad vuestro nombre. ${faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan} por volver.`;
 
   document.getElementById('temas').hidden = !est.tema;
   document.querySelectorAll('#temas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === est.tema));

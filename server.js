@@ -4,6 +4,7 @@
 // ===============================================
 const express = require('express');
 const http = require('http');
+const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
@@ -105,6 +106,8 @@ function estadoPublico() {
     tema: estado.tema || TEMAS[0],
     numJugadores: [...jugadores.values()].filter((j) => j.conectados > 0).length,
     // Nombres que se ven en la sala de espera de los móviles
+    // Tras recuperar una partida guardada: quién falta por volver
+    porRecuperar: [...jugadores.values()].filter((j) => j.porVolver).map((j) => j.nombre),
     sala: estado.fase === 'espera' ? listaJugadores().filter((j) => j.online).map((j) => j.nombre) : [],
   };
 }
@@ -116,6 +119,54 @@ function listaJugadores() {
 function emitirEstado() {
   io.emit('estado', estadoPublico());
   io.to('host').emit('jugadores', listaJugadores());
+  guardarPronto();
+}
+
+// ---------- Partida guardada ----------
+// Si el bingo se cierra a media partida, al abrirlo sigue donde estaba.
+const ARCHIVO = path.join(__dirname, 'partida.json');
+const CADUCA = 12 * 60 * 60 * 1000;   // una partida de otro día no se recupera
+const enJuego = () => estado.fase === 'linea' || estado.fase === 'bingo';
+let guardando = null, puedeGuardar = false;   // no se escribe hasta que el servidor está en marcha
+function guardarPronto() {
+  if (puedeGuardar && !guardando) guardando = setTimeout(guardar, 100);   // junta los toques seguidos
+}
+function guardar() {
+  clearTimeout(guardando);
+  guardando = null;
+  if (!puedeGuardar) return;
+  try {
+    if (!enJuego()) return fs.rmSync(ARCHIVO, { force: true });
+    const { partida, fase, bolas, ganadoresLinea, ganadoresBingo, segundos, tema } = estado;
+    const datos = JSON.stringify({
+      guardada: Date.now(),
+      estado: { partida, fase, bolas, ganadoresLinea, ganadoresBingo, segundos, tema },
+      jugadores: [...jugadores.values()].map(({ token, nombre, cartones, marcas }) => ({ token, nombre, cartones, marcas: [...marcas] })),
+    });
+    // Se escribe aparte y se cambia de golpe: si se apaga a mitad, queda la anterior entera
+    fs.writeFileSync(ARCHIVO + '.tmp', datos);
+    fs.renameSync(ARCHIVO + '.tmp', ARCHIVO);
+  } catch (e) {
+    console.log('  ⚠  No se pudo guardar la partida:', e.message);
+  }
+}
+function recuperar() {
+  if (!fs.existsSync(ARCHIVO)) return false;
+  try {
+    const g = JSON.parse(fs.readFileSync(ARCHIVO, 'utf8'));
+    if (!(Date.now() - g.guardada < CADUCA) || !['linea', 'bingo'].includes(g.estado.fase)) return false;
+    const lista = g.jugadores.map((j) => [j.token, {
+      token: j.token, nombre: j.nombre, cartones: j.cartones, numCartones: j.cartones.length,
+      marcas: new Set(j.marcas), conectados: 0, porVolver: true,
+    }]);
+    if (!lista.length || !Array.isArray(g.estado.bolas)) return false;
+    Object.assign(estado, g.estado);
+    for (const [token, j] of lista) jugadores.set(token, j);
+    return true;
+  } catch (e) {
+    console.log('  ⚠  La partida guardada no se puede leer. Se empieza de cero.');
+    return false;
+  }
 }
 
 // ---------- Comprobaciones ----------
@@ -156,6 +207,7 @@ function sacarBola() {
   for (let n = 1; n <= 90; n++) if (!estado.bolas.includes(n)) quedan.push(n);
   const bola = quedan[aleatorio(quedan.length)];
   estado.bolas.push(bola);
+  guardar();   // antes de anunciarla: una bola que alguien ha visto nunca se pierde
   io.emit('bola', bola);
   emitirEstado();
 }
@@ -208,6 +260,15 @@ io.on('connection', (socket) => {
     ok: true, token: jugador.token, nombre: jugador.nombre, partida: estado.partida,
     cartones: jugador.cartones, marcas: [...jugador.marcas],
   });
+
+  const conectar = (cb) => {
+    jugador.conectados++;
+    jugador.porVolver = false;
+    socket.join('p:' + jugador.token);
+    cb(ficha());
+    comprobarPremios(jugador);
+    emitirEstado();
+  };
 
   socket.emit('estado', estadoPublico());
 
@@ -270,11 +331,18 @@ io.on('connection', (socket) => {
       };
       jugadores.set(jugador.token, jugador);
     }
-    jugador.conectados++;
-    socket.join('p:' + jugador.token);
-    cb(ficha());
-    comprobarPremios(jugador);
-    emitirEstado();
+    conectar(cb);
+  });
+
+  // Tras cerrarse el bingo el enlace cambia y el móvil ya no sabe quién era: se recupera por el nombre.
+  // Solo sirve para quien aún no ha vuelto, así que nadie puede quitarle el sitio a quien está jugando.
+  socket.on('jugador:recuperar', (nombre, cb) => {
+    if (typeof cb !== 'function') return;
+    if (vigente()) return cb(ficha());
+    const j = [...jugadores.values()].find((x) => x.porVolver && x.nombre === nombre);
+    if (!j) return cb({ ok: false, error: 'Ese nombre ya ha vuelto a entrar' });
+    jugador = j;
+    conectar(cb);
   });
 
   // Volver a elegir nombre y cartones (solo antes de empezar)
@@ -290,7 +358,7 @@ io.on('connection', (socket) => {
     const fase = estado.fase;
     marcar(jugador, n);
     comprobarPremios(jugador);
-    if (estado.fase !== fase) emitirEstado();
+    if (estado.fase !== fase) emitirEstado(); else guardarPronto();
   });
 
   socket.on('disconnect', () => {
@@ -340,13 +408,16 @@ function abrirTunel(intento = 1) {
   });
 }
 let cerrando = false;
-function cerrar() { cerrando = true; try { tunelActual && tunelActual.stop(); } catch (e) {} process.exit(0); }
+function cerrar() { cerrando = true; guardar(); try { tunelActual && tunelActual.stop(); } catch (e) {} process.exit(0); }
 process.on('SIGINT', cerrar);
 process.on('SIGTERM', cerrar);
 
+const recuperada = recuperar();
 server.listen(PORT, '0.0.0.0', () => {
+  puedeGuardar = true;
   console.log('\n  🎱  BINGO ONLINE SGAG  🎱\n');
   console.log(`  Pantalla (ábrela en ESTE ordenador):  http://localhost:${PORT}/pantalla`);
+  if (recuperada) console.log(`  ♻  Partida recuperada: ${jugadores.size} jugadores, ${estado.bolas.length} bolas. Cada uno tiene que volver a entrar.`);
   if (MODO_INTERNET) {
     abrirTunel();
   } else {

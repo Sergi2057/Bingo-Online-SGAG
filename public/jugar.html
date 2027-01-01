@@ -31,6 +31,11 @@
   .opciones input:checked + label { border-color: var(--oro); background: rgba(var(--oro-rgb),.15); color: var(--oro); }
   .arbol { font-size: 4rem; margin-bottom: 10px; filter: drop-shadow(0 0 18px rgba(var(--oro-rgb),.45)); }
 
+  #volver { margin-bottom: 14px; border-color: var(--oro); }
+  #volver p { margin: 0 0 12px; }
+  #volver .nombres { display: flex; flex-wrap: wrap; gap: 8px; max-height: 34vh; overflow-y: auto; }
+  #volver .btn { padding: .6em 1em; overflow-wrap: anywhere; }
+
   /* Juego */
   #juego { display: none; }
   .barra { display: flex; align-items: center; gap: 12px; padding: 4px 0 10px; }
@@ -101,6 +106,11 @@
     <div class="arbol" data-t="icono">🎄</div>
     <h1>Bingo Online<br><span class="oro">SGAG</span></h1>
     <div class="sub" data-t="sub"></div>
+    <div class="tarjeta" id="volver" hidden>
+      <label>♻️ ¿Ya estabas jugando?</label>
+      <p>Toca tu nombre y recuperas tus cartones.</p>
+      <div class="nombres" id="nombresVolver"></div>
+    </div>
     <form class="tarjeta" id="form">
       <label for="nombre">¿Cómo te llamas?</label>
       <input type="text" id="nombre" maxlength="20" placeholder="Tu nombre" autocomplete="off" required>
@@ -165,21 +175,31 @@ const guardado = JSON.parse(localStorage.getItem('bingoNV') || 'null');
 if (guardado && guardado.nombre) $('nombre').value = guardado.nombre;
 if (guardado && guardado.num) $('c' + guardado.num).checked = true;
 
-function entrar(datos) {
-  socket.emit('jugador:entrar', datos, (r) => {
-    if (!r.ok) {
-      volverAEntrada();
-      if (r.caducado) aviso(tema().icono + ' Hay una partida nueva: elige nombre y cartones'); else aviso(r.error, true);
-      return;
-    }
-    yo = { token: r.token, nombre: r.nombre };
-    localStorage.setItem('bingoNV', JSON.stringify({ ...yo, num: r.cartones.length }));
-    recibirCartones(r);
-    $('entrada').style.display = 'none'; $('juego').style.display = 'block';
-    $('hola').textContent = '¡Hola, ' + r.nombre + '!';
-    mantenerPantalla();
-  });
+function entrar(datos) { socket.emit('jugador:entrar', datos, alEntrar); }
+function alEntrar(r) {
+  if (!r.ok) {
+    volverAEntrada();
+    if (r.caducado) aviso(tema().icono + ' Hay una partida nueva: elige nombre y cartones'); else aviso(r.error, true);
+    return;
+  }
+  yo = { token: r.token, nombre: r.nombre };
+  localStorage.setItem('bingoNV', JSON.stringify({ ...yo, num: r.cartones.length }));
+  recibirCartones(r);
+  $('entrada').style.display = 'none'; $('juego').style.display = 'block';
+  $('hola').textContent = '¡Hola, ' + r.nombre + '!';
+  mantenerPantalla();
 }
+// Partida recuperada: nombres que aún no han vuelto
+function pintarVolver() {
+  const faltan = (est && est.porRecuperar) || [];
+  $('volver').hidden = !faltan.length;
+  $('nombresVolver').replaceChildren(...faltan.map((n) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = n;
+    b.onclick = () => { if (confirm('¿Eres ' + n + '?')) recuperar(n); };
+    return b;
+  }));
+}
+function recuperar(nombre) { socket.emit('jugador:recuperar', nombre, alEntrar); }
 // Olvida al jugador, pero deja escritos su nombre y nº de cartones para que pueda cambiarlos
 function volverAEntrada() {
   const g = JSON.parse(localStorage.getItem('bingoNV') || 'null');
@@ -195,23 +215,32 @@ function volverAEntrada() {
   mostrarEntrada();
   scrollTo(0, 0);
 }
-function mostrarEntrada() { $('entrada').style.display = 'block'; $('juego').style.display = 'none'; }
+function mostrarEntrada() { pintarVolver(); $('entrada').style.display = 'block'; $('juego').style.display = 'none'; }
 
 $('form').onsubmit = (e) => {
   e.preventDefault();
   const nombre = $('nombre').value.trim();
   if (!nombre) return;
+  const antes = ((est && est.porRecuperar) || []).find((n) => n.toLowerCase() === nombre.toLowerCase());
+  if (antes && confirm('Ya había alguien llamado ' + antes + ' en la partida. ¿Eres tú?')) return recuperar(antes);
   entrar({ nombre, cartones: document.querySelector('input[name=c]:checked').value });
 };
 
 socket.on('connect', () => {
-  $('desc').style.display = 'none';
+  clearTimeout(avisoCaido); $('desc').style.display = 'none'; $('desc').textContent = 'Reconectando… 📡';
   const g = JSON.parse(localStorage.getItem('bingoNV') || 'null');
   const enlace = location.hash.match(/^#j=([\w-]+)$/);   // icono de iPhone: trae al jugador en la dirección
   const token = (g && g.token) || (enlace && enlace[1]);
   if (token) entrar({ token, marcas: [...marcas] });   // volver a entrar tras recargar o perder conexión
 });
-socket.on('disconnect', () => { if (yo) $('desc').style.display = 'block'; });
+let avisoCaido;
+socket.on('disconnect', () => {
+  if (!yo) return;
+  $('desc').style.display = 'block';
+  // Si el bingo se ha vuelto a abrir, el enlace es otro y este ya no volverá
+  clearTimeout(avisoCaido);
+  avisoCaido = setTimeout(() => { $('desc').textContent = '¿Tarda mucho? Escanea otra vez el QR de la pantalla y toca tu nombre'; }, 20000);
+});
 
 function recibirCartones(r) {
   marcas = new Set([...marcas, ...r.marcas]);
@@ -219,7 +248,7 @@ function recibirCartones(r) {
 }
 socket.on('fuera', () => { if (yo) volverAEntrada(); });
 socket.on('nueva', () => aviso('🎁 ¡Nueva partida! Elige nombre y cartones'));
-socket.on('estado', (e) => { est = e; if (ponerTema(e.tema) && yo) pintarCartones(); else if (yo) pintar(); });
+socket.on('estado', (e) => { est = e; if (!yo) pintarVolver(); if (ponerTema(e.tema) && yo) pintarCartones(); else if (yo) pintar(); });
 socket.on('bola', (n) => {
   if (!yo) return;
   const b = $('bolaActual'); b.innerHTML = ''; const a = crearAdorno(n, 78); a.classList.add('aparece'); b.appendChild(a);

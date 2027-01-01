@@ -84,4 +84,6 @@ PROBLEMAS TÍPICOS
    mismo WiFi (no con datos) y que diste permiso en el Firewall.
    Si no, usa el modo INTERNET.
  · "El puerto 3000 está ocupado": cierra la otra ventana negra del bingo.
+ · Si se cierra a media partida: ábrelo otra vez y sigue donde estaba. Que
+   todos escaneen el QR nuevo y toquen su nombre para recuperar sus cartones.
  · Para apagarlo: cierra la ventana negra (o Ctrl + C).

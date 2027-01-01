@@ -7,3 +7,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Partida a medias, con los nombres de los jugadores
+partida.json
+partida.json.tmp

@@ -160,7 +160,21 @@ Arriba, en la pantalla del ordenador, eliges el aspecto del bingo:
 
 ### Apagar el bingo
 
-Cierra la ventana negra. Se pierde la partida en curso.
+Cierra la ventana negra.
+
+### Si el bingo se cierra a media partida
+
+La partida se guarda sola. Vuelve a abrir el bingo igual que antes y sigue donde estaba: mismos cartones, números marcados, bolas y temática.
+
+1. Jugando **por internet**, el enlace es nuevo: que todos **escaneen otra vez el QR** de la pantalla.
+2. Cada uno **toca su nombre** en «¿Ya estabas jugando?» y recupera sus cartones.
+3. La pantalla dice cuántos faltan por volver. Cuando estén todos, sigue sacando bolas. El automático vuelve parado.
+
+Jugando **por wifi**, si el enlace no ha cambiado, los móviles vuelven a entrar solos.
+
+- Si prefieres empezar de cero, pulsa **🔄 Crear otra partida**.
+- Solo se guarda una partida empezada. Si se cierra en la sala de espera, hay que volver a entrar.
+- Una partida de hace más de 12 horas no se recupera.
 
 ---
 
@@ -173,9 +187,9 @@ Cierra la ventana negra. Se pierde la partida en curso.
 | La pantalla no gira | Desactiva el bloqueo de giro del móvil. |
 | No veo el botón ⛶ Grande | Aparece al entrar en la sala. Si abriste el bingo desde el icono del iPhone, no sale porque ya está en grande. |
 | En el iPhone sigue saliendo la barra | Desliza hacia arriba, o usa **Quitar la barra del todo**. |
-| Pone «Reconectando…» | Se ha ido la conexión. Espera: vuelves a entrar solo. |
+| Pone «Reconectando…» | Se ha ido la conexión. Espera: vuelves a entrar solo. Si tarda mucho, escanea otra vez el QR de la pantalla. |
 | Dice que el puerto 3000 está ocupado | Ya hay otro bingo abierto. Cierra la otra ventana negra. |
-| Se corta internet en el ordenador | Si el enlace no vuelve, cierra la ventana negra y arranca otra vez. Saldrá un enlace nuevo y habrá que empezar otra partida. |
+| Se corta internet en el ordenador | Si el enlace no vuelve, cierra la ventana negra y arranca otra vez. La partida [sigue donde estaba](#si-el-bingo-se-cierra-a-media-partida). |
 
 ---
 

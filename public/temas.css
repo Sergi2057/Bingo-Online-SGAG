@@ -1,0 +1,90 @@
+/* ====== Temáticas: colores, fondo y bolas. Navidad usa los valores de estilo.css ====== */
+#fondo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#fondo > * { position: absolute; }
+
+/* --- Verano --- */
+[data-tema=verano] {
+  --noche: #05405c; --noche-2: #0a6a80; --noche-rgb: 5, 64, 92;
+  --pino: #0b6471; --pino-2: #0f7f8d;
+  --rojo: #d1431c; --rojo-2: #ff7a50; --rojo-rgb: 209, 67, 28; --rojo2-rgb: 255, 122, 80;
+  --oro: #ffd23f; --oro-2: #ffe9a3; --oro-rgb: 255, 210, 63;
+  --claro: #ffc2a8; --hondo: #7d2208; --grito: #ff9d7a; --sombra-oro: #9a6a00;
+  --panel: rgba(3, 42, 60, .55); --borde: rgba(255, 255, 255, .24); --cable: #d9b36c;
+}
+[data-tema=verano] body { background: linear-gradient(180deg, #05405c 0%, #08667f 45%, #0e8b9a 100%) fixed; }
+.sol { top: -60px; right: -60px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #ffe680 0 42%, rgba(255, 210, 63, .35) 43%, transparent 70%); animation: sol 6s ease-in-out infinite alternate; }
+@keyframes sol { to { transform: scale(1.12); } }
+.mar { left: -10%; bottom: 7vh; width: 130%; height: 24vh; opacity: .75; animation: mar 9s ease-in-out infinite alternate; }
+.mar.dos { bottom: 3vh; animation-duration: 6s; animation-direction: alternate-reverse; }
+@keyframes mar { to { transform: translateX(-7%); } }
+.arena { left: 0; bottom: 0; width: 100%; height: 11vh; }
+.palmera { left: -2vw; bottom: 3vh; height: min(46vh, 90vw); transform-origin: 50% 100%; animation: palma 5s ease-in-out infinite alternate; }
+@keyframes palma { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
+/* Pelota de playa */
+[data-tema=verano] .adorno::before, [data-tema=verano] .adorno::after { display: none; }
+[data-tema=verano] .adorno .esfera { background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .55), transparent 45%), conic-gradient(from 20deg, #fff 0 60deg, var(--gajo, #ff6b43) 0 120deg, #fff 0 180deg, var(--gajo, #ff6b43) 0 240deg, #fff 0 300deg, var(--gajo, #ff6b43) 0); }
+[data-tema=verano] .adorno.verde { --gajo: #19a5b4; }
+[data-tema=verano] .adorno.oro { --gajo: #ffc61a; }
+[data-tema=verano] .adorno.azul { --gajo: #e8588e; }
+
+/* --- Chimenea --- */
+[data-tema=chimenea] {
+  --noche: #1c0f0a; --noche-2: #35190f; --noche-rgb: 28, 15, 10;
+  --pino: #5a3420; --pino-2: #80492a;
+  --rojo: #a62c1a; --rojo-2: #e2582f; --rojo-rgb: 166, 44, 26; --rojo2-rgb: 226, 88, 47;
+  --oro: #ffb347; --oro-2: #ffdca0; --oro-rgb: 255, 179, 71;
+  --claro: #ffc09a; --hondo: #5a1208; --grito: #ff7d47; --sombra-oro: #8a4a00;
+  --nieve: #fff8ee; --panel: rgba(28, 13, 7, .62); --borde: rgba(255, 210, 160, .2); --cable: #5a3a20;
+}
+[data-tema=chimenea] body {
+  background:
+    linear-gradient(180deg, rgba(20, 9, 5, .82), rgba(40, 16, 8, .55)) fixed,
+    linear-gradient(90deg, transparent 97%, #1d0b06 97%) 0 0 / 84px 76px fixed,
+    linear-gradient(90deg, transparent 97%, #1d0b06 97%) 42px 38px / 84px 76px fixed,
+    repeating-linear-gradient(180deg, #4b2115 0 35px, #1d0b06 35px 38px) fixed;
+}
+.resplandor { left: 50%; bottom: -20vh; width: 130vmax; height: 90vh; margin-left: -65vmax; background: radial-gradient(ellipse at 50% 80%, rgba(255, 130, 40, .5), transparent 62%); animation: fulgor 2.4s ease-in-out infinite alternate; }
+@keyframes fulgor { from { opacity: .6; } 40% { opacity: .95; } 60% { opacity: .75; } to { opacity: 1; } }
+.hogar { left: 50%; bottom: 0; width: min(118vw, 74vh); transform: translateX(-50%); overflow: visible; }
+.ll { transform-box: fill-box; transform-origin: 50% 100%; animation: llama 1.1s ease-in-out infinite alternate; }
+.ll.b { animation-duration: .8s; animation-delay: -.4s; }
+.ll.c { animation-duration: 1.5s; animation-delay: -.7s; }
+@keyframes llama { from { transform: scaleY(.84) skewX(-4deg); } 50% { transform: scaleY(1.06) skewX(3deg); } to { transform: scaleY(.94) skewX(5deg); } }
+/* Brasa */
+[data-tema=chimenea] .adorno::before, [data-tema=chimenea] .adorno::after { display: none; }
+[data-tema=chimenea] .adorno .esfera { box-shadow: 0 0 calc(var(--t) * .22) rgba(255, 130, 40, .7), inset -6px -10px 20px rgba(0, 0, 0, .3); background: radial-gradient(circle at 40% 35%, #ffd98a 0%, #ff8a2b 30%, #c93a14 65%, #4d1006 100%); }
+[data-tema=chimenea] .adorno.verde .esfera { background: radial-gradient(circle at 40% 35%, #ffc79a 0%, #b9683a 32%, #7d4222 66%, #331708 100%); }
+[data-tema=chimenea] .adorno.oro .esfera { background: radial-gradient(circle at 40% 35%, #fff6d0 0%, #ffc244 35%, #e08214 70%, #6b3405 100%); }
+[data-tema=chimenea] .adorno.azul .esfera { background: radial-gradient(circle at 40% 35%, #ffb0a0 0%, #d03a2a 32%, #8a1a14 66%, #360806 100%); }
+
+/* --- Halloween --- */
+[data-tema=halloween] {
+  --noche: #120a24; --noche-2: #2b1450; --noche-rgb: 18, 10, 36;
+  --pino: #3f1f6b; --pino-2: #6438a6;
+  --rojo: #bf4700; --rojo-2: #ff7a1a; --rojo-rgb: 191, 71, 0; --rojo2-rgb: 255, 122, 26;
+  --oro: #ffa62b; --oro-2: #ffd59a; --oro-rgb: 255, 166, 43;
+  --claro: #ffcf9e; --hondo: #5c2000; --grito: #8dff6b; --sombra-oro: #7a3a00;
+  --panel: rgba(20, 9, 42, .6); --borde: rgba(200, 160, 255, .24); --cable: #4a2b78;
+}
+[data-tema=halloween] body { background: linear-gradient(180deg, #120a24 0%, #2b1450 60%, #5a2465 100%) fixed; }
+.luna { top: 5vh; right: 6vw; width: min(24vh, 32vw); height: min(24vh, 32vw); border-radius: 50%; background: radial-gradient(circle at 30% 35%, rgba(190, 160, 110, .5) 0 9%, transparent 10%), radial-gradient(circle at 65% 60%, rgba(190, 160, 110, .45) 0 13%, transparent 14%), radial-gradient(circle at 60% 25%, rgba(190, 160, 110, .4) 0 6%, transparent 7%), #f7e3b0; box-shadow: 0 0 70px 18px rgba(247, 227, 176, .35); opacity: .9; }
+.colina { left: 0; bottom: 0; width: 100%; height: 30vh; }
+.casa { right: 8vw; bottom: 10vh; height: min(40vh, 74vw); }
+.suelo { left: 0; bottom: 0; width: 100%; height: 13vh; }
+.calabaza { left: 5vw; bottom: 2vh; height: min(17vh, 30vw); }
+.vela { animation: vela 1.7s ease-in-out infinite alternate; }
+.vela.b { animation-duration: 2.6s; }
+@keyframes vela { from { opacity: .55; } 45% { opacity: 1; } 60% { opacity: .75; } to { opacity: 1; } }
+/* Calabaza: rabito verde y gajos */
+[data-tema=halloween] .adorno::after { display: none; }
+[data-tema=halloween] .adorno::before { width: 13%; height: 22%; top: 2%; border-radius: 40% 60% 0 0; background: linear-gradient(90deg, #3c6322, #6fa544); transform: translateX(-50%) rotate(12deg); }
+[data-tema=halloween] .adorno .esfera { background: radial-gradient(ellipse 22% 52% at 50% 50%, transparent 92%, rgba(0, 0, 0, .28) 96%, transparent 100%), radial-gradient(ellipse 38% 52% at 50% 50%, transparent 94%, rgba(0, 0, 0, .28) 97%, transparent 100%), radial-gradient(circle at 32% 28%, #ffc27a 0%, #ff8a1f 28%, #d95f00 62%, #6e2800 100%); }
+[data-tema=halloween] .adorno.verde .esfera { background: radial-gradient(circle at 32% 28%, #d8ffb8 0%, #7ccf4a 26%, #3b7d22 62%, #123008 100%); }
+[data-tema=halloween] .adorno.oro .esfera { background: radial-gradient(circle at 32% 28%, #fff 0%, #e9e2f5 30%, #a99bc4 70%, #4b3f63 100%); }
+[data-tema=halloween] .adorno.azul .esfera { background: radial-gradient(circle at 32% 28%, #dcb8ff 0%, #8f4fe0 26%, #52229a 62%, #210a47 100%); }
+
+@media (prefers-reduced-motion: reduce) { #fondo * { animation: none !important; } }
+
+/* En el móvil, los textos de arriba se leen aunque detrás esté el sol, la luna o la chimenea */
+html:not([data-tema=navidad]) .barra { background: rgba(var(--noche-rgb), .78); box-shadow: 0 0 0 6px rgba(var(--noche-rgb), .78); border-radius: 12px; }
+html:not([data-tema=navidad]) .ayuda { background: rgba(var(--noche-rgb), .7); border-radius: 12px; padding: 8px; opacity: 1; }

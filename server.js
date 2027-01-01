@@ -12,6 +12,7 @@ const QRCode = require('qrcode');
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_CARTONES = 3;
+const TEMAS = ['navidad', 'verano', 'chimenea', 'halloween'];   // sus dibujos y colores están en public/temas.js y temas.css
 
 const app = express();
 const server = http.createServer(app);
@@ -87,6 +88,7 @@ const estado = {
   ganadoresBingo: [],
   auto: false,
   segundos: 8,
+  tema: null,              // null hasta que se elige una (se ve navidad)
 };
 let temporizador = null;
 const jugadores = new Map(); // token -> { token, nombre, cartones, numCartones, marcas, conectados }
@@ -100,6 +102,7 @@ function estadoPublico() {
     ganadoresBingo: estado.ganadoresBingo,
     auto: estado.auto,
     segundos: estado.segundos,
+    tema: estado.tema || TEMAS[0],
     numJugadores: [...jugadores.values()].filter((j) => j.conectados > 0).length,
     // Nombres que se ven en la sala de espera de los móviles
     sala: estado.fase === 'espera' ? listaJugadores().filter((j) => j.online).map((j) => j.nombre) : [],
@@ -212,7 +215,7 @@ io.on('connection', (socket) => {
   socket.on('host:entrar', (cb) => {
     if (!esHost(socket)) return cb && cb({ ok: false, error: 'La pantalla solo se puede controlar desde el ordenador del servidor (abre http://localhost:' + PORT + '/pantalla)' });
     socket.join('host');
-    cb && cb({ ok: true, enlace: ENLACE, internet: MODO_INTERNET });
+    cb && cb({ ok: true, enlace: ENLACE, internet: MODO_INTERNET, temaElegido: estado.tema !== null });
     socket.emit('jugadores', listaJugadores());
   });
   const soloHost = (fn) => (...args) => { if (socket.rooms.has('host')) fn(...args); };
@@ -224,6 +227,11 @@ io.on('connection', (socket) => {
   }));
   socket.on('host:sacar', soloHost(() => sacarBola()));
   socket.on('host:auto', soloHost((d) => ponerAuto(d && d.on, d && d.segundos)));
+  socket.on('host:tema', soloHost((id) => {
+    if (!TEMAS.includes(id)) return;
+    estado.tema = id;
+    emitirEstado();
+  }));
   socket.on('host:nueva', soloHost(() => nuevaPartida()));
   socket.on('host:expulsar', soloHost((nombre) => {
     for (const [t, j] of jugadores) if (j.nombre === nombre && j.conectados === 0) jugadores.delete(t);
@@ -337,7 +345,7 @@ process.on('SIGINT', cerrar);
 process.on('SIGTERM', cerrar);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('\n  🎄  BINGO ONLINE SGAG  🎄\n');
+  console.log('\n  🎱  BINGO ONLINE SGAG  🎱\n');
   console.log(`  Pantalla (ábrela en ESTE ordenador):  http://localhost:${PORT}/pantalla`);
   if (MODO_INTERNET) {
     abrirTunel();

@@ -1,5 +1,5 @@
 =====================================================
-   🎄  BINGO ONLINE SGAG  🎄   (gratis, hasta ~100 jugadores)
+   🎱  BINGO ONLINE SGAG  🎱   (gratis, hasta ~100 jugadores)
 =====================================================
 
 QUÉ ES
@@ -52,6 +52,8 @@ enlace.
    🔄 Crear otra partida -> vacía la lista y todos vuelven a elegir nombre
                           y número de cartones
    Tecla F             -> pantalla completa
+   Temáticas (arriba)  -> Navidad, Verano, Chimenea o Halloween. Cambia a la
+                          vez en todos los móviles, en cualquier momento.
    Doble clic en un jugador desconectado (tachado) lo quita de la lista.
 
  Móviles:

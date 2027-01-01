@@ -1,4 +1,4 @@
-# 🎄 Bingo Online SGAG
+# 🎱 Bingo Online SGAG
 
 Bingo para jugar en familia, cada uno desde su móvil. Un ordenador hace de pantalla y saca las bolas; los demás entran con un enlace o escaneando un QR. No hay que instalar nada en el móvil ni crear cuentas.
 
@@ -13,6 +13,7 @@ Bingo para jugar en familia, cada uno desde su móvil. Un ordenador hace de pant
 - [Pantalla completa en horizontal](#-pantalla-completa-en-horizontal)
 - [Reglas](#reglas)
 - [Para quien lleva la partida](#para-quien-lleva-la-partida)
+- [Temáticas](#temáticas)
 - [Si algo falla](#si-algo-falla)
 
 ---
@@ -126,6 +127,21 @@ Se abre una **ventana negra, que no hay que cerrar**, y a los pocos segundos la 
 5. Al terminar, pulsa **🔄 Crear otra partida**. La lista se vacía y todos vuelven a elegir nombre y cartones, con el mismo enlace.
 
 **Crear otra partida** también sirve a media partida, pero antes pide confirmación.
+
+### Temáticas
+
+Arriba, en la pantalla del ordenador, eliges el aspecto del bingo:
+
+| Temática | Fondo | Bolas |
+| --- | --- | --- |
+| 🎄 Navidad | Noche con nieve | Adornos de árbol |
+| 🏖️ Verano | Playa con palmera, olas y burbujas | Pelotas de playa |
+| 🔥 Chimenea | Salón de ladrillo con fuego y chispas | Brasas |
+| 🎃 Halloween | Casa encantada, luna y murciélagos | Calabazas |
+
+- Cambia a la vez en la pantalla y en **todos los móviles**.
+- Puedes cambiarla en cualquier momento, también a media partida: nadie pierde sus cartones ni sus números.
+- El ordenador recuerda la última que usaste para la próxima vez.
 
 ### Botones y teclas
 

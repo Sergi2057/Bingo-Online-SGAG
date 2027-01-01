@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo Online SGAG · Pantalla</title>
 <link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/temas.css">
+<script src="/temas.js"></script>
 <style>
   body { height: 100vh; overflow: hidden; }
   .app { height: 100vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
@@ -14,12 +16,18 @@
   }
   header h1 { font-size: clamp(1.6rem, 3.6vh, 2.8rem); letter-spacing: 0.5px; text-shadow: 0 3px 12px rgba(0,0,0,.5); }
   header h1 small { font: 600 0.55em var(--texto); color: var(--oro-2); margin-left: 10px; letter-spacing: 2px; }
+  .temas { display: flex; gap: 6px; margin: 0 auto; }
+  .temas[hidden] { display: none; }
+  .temas button { font: 700 clamp(.8rem, 1.7vh, 1rem) var(--texto); color: inherit; background: var(--panel); border: 2px solid var(--borde); border-radius: 999px; padding: .45em .8em; cursor: pointer; white-space: nowrap; }
+  .temas button:hover { border-color: var(--oro-2); }
+  .temas button[aria-pressed=true] { background: var(--oro); border-color: var(--oro); color: var(--tinta); }
+  @media (max-width: 1250px) { .temas button span { display: none; } }
   .estado {
     font: 800 clamp(0.9rem, 2.1vh, 1.3rem) var(--texto); padding: 0.5em 1.1em; border-radius: 999px;
     background: var(--panel); border: 2px solid var(--borde); white-space: nowrap;
   }
   .estado.linea { border-color: var(--oro); color: var(--oro); }
-  .estado.bingo { border-color: var(--rojo-2); color: #ffb3b9; }
+  .estado.bingo { border-color: var(--rojo-2); color: var(--claro); }
   .estado.fin { background: var(--oro); color: var(--tinta); }
 
   main { display: grid; grid-template-columns: minmax(250px, 24vw) minmax(0, 1fr) minmax(220px, 20vw); gap: 1.6vw; padding: 1vh 2vw 2vh; min-height: 0; }
@@ -48,9 +56,9 @@
     font: 800 min(42cqh, 42cqw) var(--texto); color: rgba(255,255,255,.28);
     background: rgba(255,255,255,.04); border: 2px solid rgba(255,255,255,.08); transition: all .4s;
   }
-  .tablero div.sale span { color: var(--tinta); background: radial-gradient(circle at 35% 30%, #fff6cf, var(--oro) 60%, #b8860b); border-color: var(--oro-2); box-shadow: 0 0 14px rgba(244,196,48,.45); }
-  .tablero div.ultima span { background: radial-gradient(circle at 35% 30%, #ff9a9a, var(--rojo-2) 50%, var(--rojo)); color: white; border-color: white; animation: latido 1.2s infinite; }
-  @keyframes latido { 50% { transform: scale(1.12); box-shadow: 0 0 26px rgba(230,57,70,.8); } }
+  .tablero div.sale span { color: var(--tinta); background: radial-gradient(circle at 35% 30%, #fff6cf, var(--oro) 60%, #b8860b); border-color: var(--oro-2); box-shadow: 0 0 14px rgba(var(--oro-rgb),.45); }
+  .tablero div.ultima span { background: radial-gradient(circle at 35% 30%, var(--claro), var(--rojo-2) 50%, var(--rojo)); color: white; border-color: white; animation: latido 1.2s infinite; }
+  @keyframes latido { 50% { transform: scale(1.12); box-shadow: 0 0 26px rgba(var(--rojo2-rgb),.8); } }
 
   /* Derecha */
   .der { display: flex; flex-direction: column; gap: 1.2vh; }
@@ -59,7 +67,7 @@
   .qr .url { font: 800 clamp(.8rem, 1.8vh, 1.1rem) ui-monospace, monospace; word-break: break-all; color: var(--pino); margin-top: 4px; }
   .qr .instr { font-size: .8rem; font-weight: 600; color: #555; }
   .ganadores { display: grid; gap: 6px; }
-  .ganadores div { background: rgba(244,196,48,.13); border: 1px solid rgba(244,196,48,.4); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
+  .ganadores div { background: rgba(var(--oro-rgb),.13); border: 1px solid rgba(var(--oro-rgb),.4); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
   .ganadores div b { color: var(--oro); }
   .jug-cab { display: flex; justify-content: space-between; align-items: baseline; }
   .jug-cab h3 { font-size: 1.15rem; }
@@ -71,11 +79,11 @@
   /* Anuncio a pantalla completa */
   .anuncio {
     position: fixed; inset: 0; z-index: 40; display: none; place-items: center; text-align: center;
-    background: radial-gradient(circle, rgba(10,26,47,.85), rgba(10,26,47,.97)); cursor: pointer;
+    background: radial-gradient(circle, rgba(var(--noche-rgb),.85), rgba(var(--noche-rgb),.97)); cursor: pointer;
   }
   .anuncio.ver { display: grid; animation: aparece .6s; }
-  .anuncio .tipo { font: 900 clamp(4rem, 18vh, 12rem) var(--titulo); line-height: 1; color: var(--oro); text-shadow: 0 0 40px rgba(244,196,48,.6), 0 6px 0 #8a6a00; letter-spacing: 4px; }
-  .anuncio.bingo .tipo { color: #ff4d5e; text-shadow: 0 0 50px rgba(230,57,70,.8), 0 6px 0 #6d0617; }
+  .anuncio .tipo { font: 900 clamp(4rem, 18vh, 12rem) var(--titulo); line-height: 1; color: var(--oro); text-shadow: 0 0 40px rgba(var(--oro-rgb),.6), 0 6px 0 var(--sombra-oro); letter-spacing: 4px; }
+  .anuncio.bingo .tipo { color: var(--grito); text-shadow: 0 0 50px rgba(var(--rojo2-rgb),.8), 0 6px 0 var(--hondo); }
   .anuncio .quien { font: 800 clamp(2rem, 8vh, 5rem) var(--texto); margin-top: 3vh; }
   .anuncio .sub { margin-top: 3vh; opacity: .6; }
   .anuncio .emojis { font-size: 10vh; }
@@ -87,7 +95,8 @@
 <div class="guirnalda"></div>
 <div class="app capa">
   <header>
-    <h1>🎄 Bingo Online SGAG <small>2026 · 🥂</small></h1>
+    <h1><span data-t="icono">🎄</span> Bingo Online SGAG <small data-t="subPantalla"></small></h1>
+    <div class="temas" id="temas" role="group" aria-label="Temática" hidden></div>
     <div class="estado" id="estado">Esperando jugadores…</div>
   </header>
   <div></div>
@@ -123,7 +132,7 @@
       </div>
       <div class="ganadores" id="ganadores"></div>
       <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
-        <div class="jug-cab"><h3>🎅 Jugadores</h3><span id="nJug">0</span></div>
+        <div class="jug-cab"><h3><span data-t="gente">🎅</span> Jugadores</h3><span id="nJug">0</span></div>
         <ul class="jugadores" id="jugadores"></ul>
       </div>
     </section>
@@ -146,6 +155,7 @@
 const socket = io();
 let est = null;
 let voz = true;
+let temaGuardado = temaActual;
 
 // --- Tablero 1..90 ---
 const tablero = document.getElementById('tablero');
@@ -168,6 +178,8 @@ socket.on('connect', () => {
     if (!r.ok) { b.textContent = '⚠️ ' + r.error; b.style.display = 'grid'; return; }
     b.style.display = 'none';
     ponerEnlace(r.enlace, r.internet);
+    // Recién arrancado el bingo: recupera la temática de la última vez
+    if (r.temaElegido === false && temaGuardado !== 'navidad') socket.emit('host:tema', temaGuardado);
   });
 });
 socket.on('enlace', (r) => ponerEnlace(r.enlace, r.internet));
@@ -177,14 +189,22 @@ function ponerEnlace(enlace, internet) {
   document.querySelector('.qr .instr').textContent = internet ? '📱 Escanea (vale con datos móviles):' : '📱 Conéctate al WiFi y escanea:';
 }
 
-socket.on('estado', (e) => { est = e; pintar(); });
+socket.on('estado', (e) => { est = e; ponerTema(e.tema); pintar(); });
+
+// --- Selector de temática ---
+for (const [id, t] of Object.entries(TEMAS)) {
+  const b = document.createElement('button'); b.dataset.id = id; b.title = 'Temática: ' + t.nombre; b.setAttribute('aria-label', t.nombre);
+  b.append(t.icono + ' '); const s = document.createElement('span'); s.textContent = t.nombre; b.append(s);
+  b.onclick = () => { b.blur(); temaGuardado = id; socket.emit('host:tema', id); };
+  document.getElementById('temas').append(b);
+}
 socket.on('bola', (n) => {
   const g = document.getElementById('bolaGrande');
   g.innerHTML = ''; const a = crearAdorno(n, Math.min(innerHeight * 0.25, 280)); a.classList.add('aparece'); g.appendChild(a);
   decir(`El ${n}`);
 });
 socket.on('anuncio', (a) => {
-  if (a.tipo === 'inicio') { decir('¡Empieza la partida! Vamos a por la línea.'); aviso('🎄 ¡Empieza la partida!'); return; }
+  if (a.tipo === 'inicio') { decir('¡Empieza la partida! Vamos a por la línea.'); aviso(tema().icono + ' ¡Empieza la partida!'); return; }
   mostrarAnuncio(a);
 });
 socket.on('nueva', () => { document.getElementById('bolaGrande').innerHTML = ''; cerrarAnuncios(); });
@@ -209,7 +229,7 @@ function siguiente() {
   mostrando = true;
   el.className = 'anuncio ver ' + a.tipo;
   document.getElementById('anTipo').textContent = a.tipo === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
-  document.getElementById('anEmo').textContent = a.tipo === 'bingo' ? '🎆🥂🎆' : '🎄✨🎄';
+  document.getElementById('anEmo').textContent = tema()[a.tipo];
   document.getElementById('anQuien').textContent = a.nombre + (a.tipo === 'bingo' ? ' ha hecho bingo' : ' hizo línea');
   confeti(a.tipo === 'bingo' ? 7 : 4, a.tipo === 'bingo');
   decir(a.tipo === 'bingo' ? `¡Bingo! ¡${a.nombre} ha hecho bingo!` : `¡Línea! ¡${a.nombre} hizo línea!`);
@@ -247,6 +267,9 @@ function pintar() {
   document.getElementById('bAuto').textContent = est.auto ? '⏸ Pausar' : '⏵ Automático';
   document.getElementById('bAuto').className = 'btn' + (est.auto ? ' oro' : '');
   document.getElementById('sSeg').value = String(est.segundos);
+
+  document.getElementById('temas').hidden = !est.tema;
+  document.querySelectorAll('#temas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === est.tema));
 
   const g = document.getElementById('ganadores'); g.innerHTML = '';
   if (est.ganadoresLinea.length) { const d = document.createElement('div'); d.innerHTML = '<b>Línea:</b> '; d.append(est.ganadoresLinea.join(', ')); g.appendChild(d); }

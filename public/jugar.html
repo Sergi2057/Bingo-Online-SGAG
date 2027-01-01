@@ -6,8 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a1a2f">
-<title>Bingo Online SGAG 🎄</title>
+<title>Bingo Online SGAG 🎱</title>
 <link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/temas.css">
+<script src="/temas.js"></script>
 <style>
   body { min-height: 100vh; padding-bottom: 24px; }
   .contenedor { max-width: 560px; margin: 0 auto; padding: 10px 12px; }
@@ -26,8 +28,8 @@
   .opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 18px; }
   .opciones input { display: none; }
   .opciones label { margin: 0; text-align: center; padding: 12px 0; border-radius: 12px; border: 2px solid var(--borde); cursor: pointer; font-size: 1.05rem; }
-  .opciones input:checked + label { border-color: var(--oro); background: rgba(244,196,48,.15); color: var(--oro); }
-  .arbol { font-size: 4rem; margin-bottom: 10px; filter: drop-shadow(0 0 18px rgba(244,196,48,.45)); }
+  .opciones input:checked + label { border-color: var(--oro); background: rgba(var(--oro-rgb),.15); color: var(--oro); }
+  .arbol { font-size: 4rem; margin-bottom: 10px; filter: drop-shadow(0 0 18px rgba(var(--oro-rgb),.45)); }
 
   /* Juego */
   #juego { display: none; }
@@ -40,7 +42,7 @@
   .ayuda { text-align: center; margin: 14px 2px 0; font-size: .95rem; font-weight: 600; opacity: .9; }
   .celda.num { touch-action: manipulation; }   /* sin zoom al tocar rápido */
   .ganan { margin-top: 10px; font-size: .9rem; display: grid; gap: 4px; }
-  .ganan div { background: rgba(244,196,48,.12); border-radius: 10px; padding: 6px 10px; }
+  .ganan div { background: rgba(var(--oro-rgb),.12); border-radius: 10px; padding: 6px 10px; }
 
   .btn-grande { flex: none; padding: 6px 10px; font-size: 1.5rem; line-height: 1; text-align: center; }
   .btn-grande small { display: block; font: 600 .68rem var(--texto); margin-top: 4px; }
@@ -80,11 +82,11 @@
   .espera-msg { text-align: center; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--borde); margin-bottom: 14px; font-weight: 600; }
   .gran-aviso {
     position: fixed; inset: 0; z-index: 45; display: none; place-items: center; text-align: center; padding: 20px;
-    background: rgba(10,26,47,.93);
+    background: rgba(var(--noche-rgb),.93);
   }
   .gran-aviso.ver { display: grid; animation: aparece .5s; }
-  .gran-aviso .t { font: 900 4rem var(--titulo); color: var(--oro); text-shadow: 0 0 30px rgba(244,196,48,.6); }
-  .gran-aviso.bingo .t { color: #ff4d5e; }
+  .gran-aviso .t { font: 900 4rem var(--titulo); color: var(--oro); text-shadow: 0 0 30px rgba(var(--oro-rgb),.6); }
+  .gran-aviso.bingo .t { color: var(--grito); }
   .gran-aviso .q { font: 800 1.6rem var(--texto); margin-top: 10px; }
   .desconectado { position: fixed; top: 0; left: 0; right: 0; z-index: 55; background: var(--rojo); text-align: center; font-weight: 700; padding: 6px; display: none; }
 </style>
@@ -96,9 +98,9 @@
 <div class="contenedor capa">
   <!-- Pantalla de entrada -->
   <section id="entrada">
-    <div class="arbol">🎄</div>
+    <div class="arbol" data-t="icono">🎄</div>
     <h1>Bingo Online<br><span class="oro">SGAG</span></h1>
-    <div class="sub">✨ 2026 · ¡a por las uvas! 🍇</div>
+    <div class="sub" data-t="sub"></div>
     <form class="tarjeta" id="form">
       <label for="nombre">¿Cómo te llamas?</label>
       <input type="text" id="nombre" maxlength="20" placeholder="Tu nombre" autocomplete="off" required>
@@ -108,7 +110,7 @@
         <input type="radio" name="c" id="c2" value="2"><label for="c2">2</label>
         <input type="radio" name="c" id="c3" value="3"><label for="c3">3</label>
       </div>
-      <button class="btn rojo" style="width:100%;font-size:1.25rem" id="bEntrar">🎅 Entrar en la sala</button>
+      <button class="btn rojo" style="width:100%;font-size:1.25rem" id="bEntrar"><span data-t="gente">🎅</span> Entrar en la sala</button>
     </form>
   </section>
 
@@ -167,14 +169,14 @@ function entrar(datos) {
   socket.emit('jugador:entrar', datos, (r) => {
     if (!r.ok) {
       volverAEntrada();
-      if (r.caducado) aviso('🎄 Hay una partida nueva: elige nombre y cartones'); else aviso(r.error, true);
+      if (r.caducado) aviso(tema().icono + ' Hay una partida nueva: elige nombre y cartones'); else aviso(r.error, true);
       return;
     }
     yo = { token: r.token, nombre: r.nombre };
     localStorage.setItem('bingoNV', JSON.stringify({ ...yo, num: r.cartones.length }));
     recibirCartones(r);
     $('entrada').style.display = 'none'; $('juego').style.display = 'block';
-    $('hola').textContent = '¡Hola, ' + r.nombre + '! 🎄';
+    $('hola').textContent = '¡Hola, ' + r.nombre + '!';
     mantenerPantalla();
   });
 }
@@ -217,7 +219,7 @@ function recibirCartones(r) {
 }
 socket.on('fuera', () => { if (yo) volverAEntrada(); });
 socket.on('nueva', () => aviso('🎁 ¡Nueva partida! Elige nombre y cartones'));
-socket.on('estado', (e) => { est = e; if (yo) pintar(); });
+socket.on('estado', (e) => { est = e; if (ponerTema(e.tema) && yo) pintarCartones(); else if (yo) pintar(); });
 socket.on('bola', (n) => {
   if (!yo) return;
   const b = $('bolaActual'); b.innerHTML = ''; const a = crearAdorno(n, 78); a.classList.add('aparece'); b.appendChild(a);
@@ -225,11 +227,11 @@ socket.on('bola', (n) => {
 });
 socket.on('anuncio', (a) => {
   if (!yo) return;
-  if (a.tipo === 'inicio') { aviso('🎄 ¡Empieza la partida! A por la línea'); return; }
+  if (a.tipo === 'inicio') { aviso(tema().icono + ' ¡Empieza la partida! A por la línea'); return; }
   const soyYo = a.nombre === yo.nombre;
   const ga = $('granAviso'); ga.className = 'gran-aviso ver ' + a.tipo;
   $('gaT').textContent = a.tipo === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
-  $('gaEmo').textContent = a.tipo === 'bingo' ? '🎆🥂🎆' : '🎄✨';
+  $('gaEmo').textContent = tema()[a.tipo];
   $('gaQ').textContent = soyYo ? (a.tipo === 'bingo' ? '¡Has ganado! 🏆' : '¡Enhorabuena, has hecho línea!') : a.nombre + (a.tipo === 'bingo' ? ' ha hecho bingo' : ' hizo línea');
   if (soyYo) confeti(a.tipo === 'bingo' ? 6 : 3, a.tipo === 'bingo');
   if (navigator.vibrate) navigator.vibrate(soyYo ? [200, 80, 200, 80, 400] : [120, 60, 120]);
@@ -240,10 +242,10 @@ $('granAviso').onclick = () => $('granAviso').classList.remove('ver');
 // --- Cartones ---
 function pintarCartones() {
   const cont = $('cartones'); cont.innerHTML = '';
-  const deco = ['❄', '★', '🎄', '✦', '🔔'];
+  const deco = tema().deco;
   cartones.forEach((carton, ci) => {
     const div = document.createElement('div'); div.className = 'carton';
-    div.innerHTML = `<div class="cab"><span>🎄 Cartón ${ci + 1}</span><span>Nochevieja 2026</span></div><div class="rejilla"></div>`;
+    div.innerHTML = `<div class="cab"><span>${tema().icono} Cartón ${ci + 1}</span><span>${tema().carton}</span></div><div class="rejilla"></div>`;
     const rej = div.querySelector('.rejilla');
     carton.forEach((fila, fi) => fila.forEach((n, k) => {
       const c = document.createElement('div');

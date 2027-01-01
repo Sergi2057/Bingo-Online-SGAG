@@ -176,3 +176,9 @@ Cierra la ventana negra. Se pierde la partida en curso.
 | Pone «Reconectando…» | Se ha ido la conexión. Espera: vuelves a entrar solo. |
 | Dice que el puerto 3000 está ocupado | Ya hay otro bingo abierto. Cierra la otra ventana negra. |
 | Se corta internet en el ordenador | Si el enlace no vuelve, cierra la ventana negra y arranca otra vez. Saldrá un enlace nuevo y habrá que empezar otra partida. |
+
+---
+
+## Licencia
+
+[MIT](LICENSE): puedes usarlo, modificarlo y compartirlo, siempre que conserves el aviso de autoría.

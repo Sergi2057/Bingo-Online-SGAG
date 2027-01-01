@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Bingo multijugador para jugar desde el móvil, por internet o por wifi",
   "main": "server.js",
+  "license": "MIT",
   "scripts": {
     "start": "node server.js",
     "internet": "node server.js --internet"

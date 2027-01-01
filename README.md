@@ -13,6 +13,7 @@ Bingo para jugar en familia, cada uno desde su móvil. Un ordenador hace de pant
 - [Pantalla completa en horizontal](#-pantalla-completa-en-horizontal)
 - [Reglas](#reglas)
 - [Para quien lleva la partida](#para-quien-lleva-la-partida)
+- [Marcador de la noche](#marcador-de-la-noche)
 - [Temáticas](#temáticas)
 - [Si algo falla](#si-algo-falla)
 
@@ -127,6 +128,15 @@ Se abre una **ventana negra, que no hay que cerrar**, y a los pocos segundos la 
 5. Al terminar, pulsa **🔄 Crear otra partida**. La lista se vacía y todos vuelven a elegir nombre y cartones, con el mismo enlace.
 
 **Crear otra partida** también sirve a media partida, pero antes pide confirmación.
+
+### Marcador de la noche
+
+Al terminar cada partida sale, en la pantalla y en los móviles, cuántos **bingos** y **líneas** lleva cada uno entre todas las partidas. Mientras se juega no se ve.
+
+- Va primero quien más bingos tiene; si empatan, quien más líneas.
+- Reconoce a cada uno **por su nombre**, sin importar las mayúsculas. Entrad siempre con el mismo: «Carmen» y «Carmen G.» cuentan como dos personas.
+- Se conserva aunque se cierre el bingo, y empieza de cero si pasan más de 12 horas.
+- **Ver el tablero** lo aparta para mirar los números que han salido. **Poner a cero** lo borra.
 
 ### Temáticas
 

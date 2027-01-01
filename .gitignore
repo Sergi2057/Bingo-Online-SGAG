@@ -8,6 +8,6 @@ node_modules/
 Thumbs.db
 desktop.ini
 
-# Partida a medias, con los nombres de los jugadores
+# Partida a medias y marcador, con los nombres de los jugadores
 partida.json
 partida.json.tmp

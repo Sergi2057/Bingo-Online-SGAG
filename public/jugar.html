@@ -84,6 +84,8 @@
   .sala .nombres { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; max-height: 30vh; overflow-y: auto; }
   .sala .nombres span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 4px 12px; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
   .sala .nombres span.yo { background: var(--oro); color: var(--tinta); }
+  #marcador { padding: 14px; margin-bottom: 14px; }
+  #marcador h2 { font-size: 1.25rem; margin-bottom: 6px; text-align: center; }
   .espera-msg { text-align: center; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--borde); margin-bottom: 14px; font-weight: 600; }
   .gran-aviso {
     position: fixed; inset: 0; z-index: 45; display: none; place-items: center; text-align: center; padding: 20px;
@@ -142,6 +144,10 @@
       <button class="btn fantasma" id="bCambiar">✏️ Cambiar nombre o cartones</button>
     </div>
     <div class="espera-msg" id="finMsg" hidden>🏆 Partida terminada. Cuando creen otra, podrás elegir de nuevo nombre y cartones.</div>
+    <div class="tarjeta" id="marcador" hidden>
+      <h2 class="oro">🏆 Marcador de la noche</h2>
+      <table class="marcador"><thead><tr><th></th><th>Jugador</th><th>Bingos</th><th>Líneas</th></tr></thead><tbody id="filasMarcador"></tbody></table>
+    </div>
     <div class="cartones" id="cartones"></div>
     <div class="ayuda" id="ayuda">👆 Toca tus números cuando salgan. La línea y el bingo saltan solos: ¡gana quien antes toque!</div>
     <div class="ganan" id="ganan"></div>
@@ -316,6 +322,9 @@ function pintar() {
   $('sala').hidden = !espera;
   $('finMsg').hidden = est.fase !== 'fin';
   $('ayuda').hidden = est.fase === 'fin';
+  const puntos = est.marcador || [];
+  $('marcador').hidden = !puntos.length;
+  pintarMarcador($('filasMarcador'), puntos, yo.nombre);
   if (espera) {
     $('nSala').textContent = est.sala.length;
     const ns = $('nombresSala'); ns.innerHTML = '';

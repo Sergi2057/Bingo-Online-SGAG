@@ -60,6 +60,14 @@
   .tablero div.ultima span { background: radial-gradient(circle at 35% 30%, var(--claro), var(--rojo-2) 50%, var(--rojo)); color: white; border-color: white; animation: latido 1.2s infinite; }
   @keyframes latido { 50% { transform: scale(1.12); box-shadow: 0 0 26px rgba(var(--rojo2-rgb),.8); } }
 
+  /* Marcador de la noche: tapa el tablero al terminar la partida */
+  .centro { position: relative; }
+  .noche { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; gap: 2vh; padding: 3vh 2.5vw; background: rgba(var(--noche-rgb), .96); }
+  .noche[hidden] { display: none; }
+  .noche h2 { text-align: center; color: var(--oro); font-size: clamp(1.6rem, 5vh, 3.2rem); }
+  .noche .lista { flex: 1; min-height: 0; overflow-y: auto; font-size: clamp(1rem, 3vh, 1.9rem); }
+  .noche .acciones { display: flex; gap: 10px; justify-content: center; }
+
   /* Derecha */
   .der { display: flex; flex-direction: column; gap: 1.2vh; }
   .qr { background: white; border-radius: 14px; padding: 10px; text-align: center; color: var(--tinta); }
@@ -123,7 +131,12 @@
       </div>
     </section>
 
-    <section class="panel" style="overflow:hidden;min-width:0"><div class="tablero" id="tablero"></div></section>
+    <section class="panel centro" style="overflow:hidden;min-width:0"><div class="tablero" id="tablero"></div>
+      <div class="noche" id="marcador" hidden>
+        <h2>🏆 Marcador de la noche</h2>
+        <div class="lista"><table class="marcador"><thead><tr><th></th><th>Jugador</th><th>Bingos</th><th>Líneas</th></tr></thead><tbody id="filasMarcador"></tbody></table></div>
+        <div class="acciones"><button class="btn" id="bTablero">🔢 Ver el tablero</button><button class="btn fantasma" id="bCero">Poner a cero</button></div>
+      </div></section>
 
     <section class="der">
       <div class="qr">
@@ -133,6 +146,7 @@
       </div>
       <div class="ganadores" id="recuperada" hidden><div></div></div>
       <div class="ganadores" id="ganadores"></div>
+      <button class="btn oro" id="bMarcador" hidden>🏆 Ver el marcador</button>
       <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
         <div class="jug-cab"><h3><span data-t="gente">🎅</span> Jugadores</h3><span id="nJug">0</span></div>
         <ul class="jugadores" id="jugadores"></ul>
@@ -157,6 +171,7 @@
 const socket = io();
 let est = null;
 let voz = true;
+let verTablero = false;   // al terminar se ve el marcador, salvo que se pida el tablero
 let temaGuardado = temaActual;
 
 // --- Tablero 1..90 ---
@@ -270,6 +285,12 @@ function pintar() {
   document.getElementById('bAuto').className = 'btn' + (est.auto ? ' oro' : '');
   document.getElementById('sSeg').value = String(est.segundos);
 
+  const puntos = est.marcador || [];
+  if (!puntos.length) verTablero = false;   // en la siguiente partida vuelve a salir solo
+  document.getElementById('marcador').hidden = !puntos.length || verTablero;
+  document.getElementById('bMarcador').hidden = !puntos.length || !verTablero;
+  pintarMarcador(document.getElementById('filasMarcador'), puntos);
+
   const faltan = (est.porRecuperar || []).length;
   document.getElementById('recuperada').hidden = !faltan;
   document.querySelector('#recuperada div').textContent = `♻️ Partida recuperada. Escanead el QR y tocad vuestro nombre. ${faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan} por volver.`;
@@ -291,6 +312,12 @@ $('sSeg').onchange = () => socket.emit('host:auto', { on: est.auto, segundos: $(
 $('bNueva').onclick = () => {
   $('bNueva').blur();
   if (est.fase === 'fin' || confirm('La partida está a medias. ¿Crear otra? Todos volverán a elegir nombre y cartones.')) socket.emit('host:nueva');
+};
+$('bTablero').onclick = () => { $('bTablero').blur(); verTablero = true; pintar(); };
+$('bMarcador').onclick = () => { $('bMarcador').blur(); verTablero = false; pintar(); };
+$('bCero').onclick = () => {
+  $('bCero').blur();
+  if (confirm('¿Poner a cero el marcador de la noche? No se puede recuperar.')) socket.emit('host:marcador-cero');
 };
 $('bVoz').onclick = () => { voz = !voz; $('bVoz').textContent = voz ? '🔊 Voz: sí' : '🔇 Voz: no'; if (voz) decir('Voz activada'); };
 $('bPantalla').onclick = pantallaCompleta;

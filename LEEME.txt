@@ -56,6 +56,9 @@ enlace.
                           vez en todos los móviles, en cualquier momento.
    Doble clic en un jugador desconectado (tachado) lo quita de la lista.
 
+   Marcador de la noche -> al terminar cada partida, bingos y líneas de cada
+                          uno. Entrad siempre con el mismo nombre.
+
  Móviles:
    - Al entrar se espera en la sala hasta que se inicie la partida. Ahí se
      puede cambiar el nombre o el número de cartones.

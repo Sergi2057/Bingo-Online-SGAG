@@ -130,3 +130,11 @@ h1, h2, h3 { font-family: var(--titulo); font-weight: 700; margin: 0; }
 .toast.error { border-color: var(--rojo-2); }
 
 #confeti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+/* Marcador de la noche */
+.marcador { width: 100%; border-collapse: collapse; font-weight: 700; }
+.marcador th { font-size: .8em; opacity: .75; text-align: center; padding: 4px 6px; }
+.marcador td { text-align: center; padding: 8px 6px; border-top: 1px solid var(--borde); }
+.marcador th:nth-child(2), .marcador td:nth-child(2) { text-align: left; width: 100%; overflow-wrap: anywhere; }
+.marcador td:nth-child(3) { color: var(--oro); }
+.marcador .yo td { background: rgba(var(--oro-rgb), .18); }

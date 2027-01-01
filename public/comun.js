@@ -115,6 +115,22 @@ function aviso(texto, error = false, ms = 3500) {
   setTimeout(() => t.remove(), ms);
 }
 
+// --- Marcador de la noche (lista ya ordenada por el servidor) ---
+function pintarMarcador(caja, lista, miNombre) {
+  caja.replaceChildren();
+  let puesto = 0;
+  lista.forEach((m, i) => {
+    const antes = lista[i - 1];
+    if (!antes || antes.bingos !== m.bingos || antes.lineas !== m.lineas) puesto = i + 1;   // los empatados comparten puesto
+    const fila = document.createElement('tr');
+    if (m.nombre === miNombre) fila.className = 'yo';
+    for (const t of [['🥇', '🥈', '🥉'][puesto - 1] || puesto, m.nombre, m.bingos, m.lineas]) {
+      const c = document.createElement('td'); c.textContent = t; fila.appendChild(c);
+    }
+    caja.appendChild(fila);
+  });
+}
+
 // --- Bola de adorno ---
 const COLORES_ADORNO = ['', 'verde', 'oro', 'azul'];
 function colorBola(n) { return COLORES_ADORNO[Math.floor((n - 1) / 10) % 4]; }

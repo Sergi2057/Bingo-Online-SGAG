@@ -94,6 +94,20 @@ const estado = {
 let temporizador = null;
 const jugadores = new Map(); // token -> { token, nombre, cartones, numCartones, marcas, conectados }
 
+// Marcador de la noche: suma las partidas. Reconoce a cada uno por su nombre, sin mirar mayúsculas
+const marcador = new Map(); // nombre en minúsculas -> { nombre, bingos, lineas }
+function apuntar(nombre, que) {
+  const clave = nombre.toLocaleLowerCase('es');
+  const m = marcador.get(clave) || { bingos: 0, lineas: 0 };
+  m.nombre = nombre;
+  m[que]++;
+  marcador.set(clave, m);
+}
+function listaMarcador() {
+  return [...marcador.values()]
+    .sort((a, b) => b.bingos - a.bingos || b.lineas - a.lineas || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
 function estadoPublico() {
   return {
     partida: estado.partida,
@@ -104,6 +118,7 @@ function estadoPublico() {
     auto: estado.auto,
     segundos: estado.segundos,
     tema: estado.tema || TEMAS[0],
+    marcador: estado.fase === 'fin' ? listaMarcador() : [],   // solo al terminar, para no quitarle la gracia
     numJugadores: [...jugadores.values()].filter((j) => j.conectados > 0).length,
     // Nombres que se ven en la sala de espera de los móviles
     // Tras recuperar una partida guardada: quién falta por volver
@@ -123,9 +138,10 @@ function emitirEstado() {
 }
 
 // ---------- Partida guardada ----------
-// Si el bingo se cierra a media partida, al abrirlo sigue donde estaba.
+// Si el bingo se cierra a media partida, al abrirlo sigue donde estaba. El marcador va en el
+// mismo archivo para que un premio y su punto se guarden siempre a la vez.
 const ARCHIVO = path.join(__dirname, 'partida.json');
-const CADUCA = 12 * 60 * 60 * 1000;   // una partida de otro día no se recupera
+const CADUCA = 12 * 60 * 60 * 1000;   // lo de otro día no se recupera
 const enJuego = () => estado.fase === 'linea' || estado.fase === 'bingo';
 let guardando = null, puedeGuardar = false;   // no se escribe hasta que el servidor está en marcha
 function guardarPronto() {
@@ -136,12 +152,15 @@ function guardar() {
   guardando = null;
   if (!puedeGuardar) return;
   try {
-    if (!enJuego()) return fs.rmSync(ARCHIVO, { force: true });
+    if (!enJuego() && !marcador.size) return fs.rmSync(ARCHIVO, { force: true });
     const { partida, fase, bolas, ganadoresLinea, ganadoresBingo, segundos, tema } = estado;
     const datos = JSON.stringify({
       guardada: Date.now(),
-      estado: { partida, fase, bolas, ganadoresLinea, ganadoresBingo, segundos, tema },
-      jugadores: [...jugadores.values()].map(({ token, nombre, cartones, marcas }) => ({ token, nombre, cartones, marcas: [...marcas] })),
+      marcador: listaMarcador(),
+      ...(enJuego() && {
+        estado: { partida, fase, bolas, ganadoresLinea, ganadoresBingo, segundos, tema },
+        jugadores: [...jugadores.values()].map(({ token, nombre, cartones, marcas }) => ({ token, nombre, cartones, marcas: [...marcas] })),
+      }),
     });
     // Se escribe aparte y se cambia de golpe: si se apaga a mitad, queda la anterior entera
     fs.writeFileSync(ARCHIVO + '.tmp', datos);
@@ -154,7 +173,9 @@ function recuperar() {
   if (!fs.existsSync(ARCHIVO)) return false;
   try {
     const g = JSON.parse(fs.readFileSync(ARCHIVO, 'utf8'));
-    if (!(Date.now() - g.guardada < CADUCA) || !['linea', 'bingo'].includes(g.estado.fase)) return false;
+    if (!(Date.now() - g.guardada < CADUCA)) return false;
+    for (const { nombre, bingos, lineas } of g.marcador || []) marcador.set(nombre.toLocaleLowerCase('es'), { nombre, bingos, lineas });
+    if (!g.estado || !['linea', 'bingo'].includes(g.estado.fase)) return false;
     const lista = g.jugadores.map((j) => [j.token, {
       token: j.token, nombre: j.nombre, cartones: j.cartones, numCartones: j.cartones.length,
       marcas: new Set(j.marcas), conectados: 0, porVolver: true,
@@ -188,12 +209,14 @@ function comprobarPremios(j) {
   if (estado.fase === 'linea' && tieneLinea(j)) {
     estado.fase = 'bingo';
     estado.ganadoresLinea.push(j.nombre);
+    apuntar(j.nombre, 'lineas');
     pararAuto();
     io.emit('anuncio', { tipo: 'linea', nombre: j.nombre });
   }
   if (estado.fase === 'bingo' && tieneBingo(j)) {
     estado.fase = 'fin';
     estado.ganadoresBingo.push(j.nombre);
+    apuntar(j.nombre, 'bingos');
     pararAuto();
     io.emit('anuncio', { tipo: 'bingo', nombre: j.nombre });
   }
@@ -293,6 +316,7 @@ io.on('connection', (socket) => {
     estado.tema = id;
     emitirEstado();
   }));
+  socket.on('host:marcador-cero', soloHost(() => { marcador.clear(); emitirEstado(); }));
   socket.on('host:nueva', soloHost(() => nuevaPartida()));
   socket.on('host:expulsar', soloHost((nombre) => {
     for (const [t, j] of jugadores) if (j.nombre === nombre && j.conectados === 0) jugadores.delete(t);

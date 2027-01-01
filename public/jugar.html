@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1a2f">
+<title>Bingo Online SGAG 🎄</title>
+<link rel="stylesheet" href="/estilo.css">
+<style>
+  body { min-height: 100vh; padding-bottom: 24px; }
+  .contenedor { max-width: 560px; margin: 0 auto; padding: 10px 12px; }
+
+  /* Entrada */
+  #entrada { text-align: center; padding-top: 6vh; }
+  #entrada h1 { font-size: 2.3rem; line-height: 1.1; text-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  #entrada .sub { color: var(--oro-2); margin: 8px 0 26px; font-weight: 600; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 18px; padding: 20px; text-align: left; }
+  label { font-weight: 700; display: block; margin: 0 0 6px; }
+  input[type=text] {
+    width: 100%; font: 700 1.25rem var(--texto); padding: 14px; border-radius: 12px; border: 2px solid var(--borde);
+    background: rgba(255,255,255,.95); color: var(--tinta); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--oro); }
+  .opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 18px; }
+  .opciones input { display: none; }
+  .opciones label { margin: 0; text-align: center; padding: 12px 0; border-radius: 12px; border: 2px solid var(--borde); cursor: pointer; font-size: 1.05rem; }
+  .opciones input:checked + label { border-color: var(--oro); background: rgba(244,196,48,.15); color: var(--oro); }
+  .arbol { font-size: 4rem; margin-bottom: 10px; filter: drop-shadow(0 0 18px rgba(244,196,48,.45)); }
+
+  /* Juego */
+  #juego { display: none; }
+  .barra { display: flex; align-items: center; gap: 12px; padding: 4px 0 10px; }
+  .barra .info { flex: 1; min-width: 0; }
+  .barra .hola { font: 700 1.05rem var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra .fase { font-weight: 800; font-size: .95rem; color: var(--oro); }
+  .barra .previas { display: flex; gap: 4px; margin-top: 6px; align-items: flex-end; min-height: 34px; }
+  .cartones { display: grid; gap: 14px; }
+  .ayuda { text-align: center; margin: 14px 2px 0; font-size: .95rem; font-weight: 600; opacity: .9; }
+  .celda.num { touch-action: manipulation; }   /* sin zoom al tocar rápido */
+  .ganan { margin-top: 10px; font-size: .9rem; display: grid; gap: 4px; }
+  .ganan div { background: rgba(244,196,48,.12); border-radius: 10px; padding: 6px 10px; }
+
+  .btn-grande { flex: none; padding: 6px 10px; font-size: 1.5rem; line-height: 1; text-align: center; }
+  .btn-grande small { display: block; font: 600 .68rem var(--texto); margin-top: 4px; }
+
+  /* Pantalla completa con el móvil de lado: bola a la izquierda y el cartón llenando el resto */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .grande .guirnalda { display: none; }
+    .grande body { padding-bottom: 6px; }
+    .grande .contenedor { max-width: none; padding: 6px 8px; }
+    .grande #juego { padding-left: 104px; }
+    .grande .barra { position: fixed; left: 8px; top: 0; bottom: 0; width: 96px; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 0 6px; text-align: center; }
+    .grande .barra .info { flex: none; width: 100%; }
+    .grande .barra .hola { display: none; }
+    .grande .barra .fase { font-size: .8rem; }
+    .grande .barra .previas { flex-wrap: wrap; justify-content: center; max-height: 72px; overflow: hidden; padding-top: 4px; }
+    .grande .carton { width: 100%; max-width: calc((100vh - 72px) * 2.85 + 48px); margin: 0 auto; }
+    .grande .celda { font-size: clamp(1rem, 4vw, 2.4rem); }
+    .grande .celda.hueco { font-size: clamp(.8rem, 2.6vw, 1.5rem); }
+  }
+  @media (orientation: landscape) and (max-height: 335px) {
+    .grande .barra .previas { max-height: 38px; }
+  }
+
+  /* iPhone: Safari solo esconde su barra si se desplaza la página entera, no el body por dentro */
+  html.iphone, .iphone body { height: auto; overflow: visible; overflow-x: clip; }
+  .iphone.grande body { min-height: calc(100vh + 400px); }
+  /* con un solo cartón, se queda quieto mientras se desliza para esconder la barra */
+  .iphone.grande .contenedor:has(.carton:only-child) { position: sticky; top: 0; }
+
+  #bIcono:not([hidden]) { display: block; margin: 14px auto 0; }
+  .sala { text-align: center; padding: 18px 14px; border-radius: 18px; background: var(--panel); border: 1px dashed var(--borde); margin-bottom: 14px; }
+  .sala h2 { font-size: 1.4rem; color: var(--oro); }
+  .sala p { margin: 6px 0 12px; font-weight: 600; }
+  .sala .nombres { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; max-height: 30vh; overflow-y: auto; }
+  .sala .nombres span { background: rgba(255,255,255,.1); border-radius: 999px; padding: 4px 12px; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
+  .sala .nombres span.yo { background: var(--oro); color: var(--tinta); }
+  .espera-msg { text-align: center; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--borde); margin-bottom: 14px; font-weight: 600; }
+  .gran-aviso {
+    position: fixed; inset: 0; z-index: 45; display: none; place-items: center; text-align: center; padding: 20px;
+    background: rgba(10,26,47,.93);
+  }
+  .gran-aviso.ver { display: grid; animation: aparece .5s; }
+  .gran-aviso .t { font: 900 4rem var(--titulo); color: var(--oro); text-shadow: 0 0 30px rgba(244,196,48,.6); }
+  .gran-aviso.bingo .t { color: #ff4d5e; }
+  .gran-aviso .q { font: 800 1.6rem var(--texto); margin-top: 10px; }
+  .desconectado { position: fixed; top: 0; left: 0; right: 0; z-index: 55; background: var(--rojo); text-align: center; font-weight: 700; padding: 6px; display: none; }
+</style>
+</head>
+<body>
+<div class="guirnalda"></div>
+<div class="desconectado" id="desc">Reconectando… 📡</div>
+
+<div class="contenedor capa">
+  <!-- Pantalla de entrada -->
+  <section id="entrada">
+    <div class="arbol">🎄</div>
+    <h1>Bingo Online<br><span class="oro">SGAG</span></h1>
+    <div class="sub">✨ 2026 · ¡a por las uvas! 🍇</div>
+    <form class="tarjeta" id="form">
+      <label for="nombre">¿Cómo te llamas?</label>
+      <input type="text" id="nombre" maxlength="20" placeholder="Tu nombre" autocomplete="off" required>
+      <label style="margin-top:16px">¿Cuántos cartones quieres?</label>
+      <div class="opciones">
+        <input type="radio" name="c" id="c1" value="1" checked><label for="c1">1</label>
+        <input type="radio" name="c" id="c2" value="2"><label for="c2">2</label>
+        <input type="radio" name="c" id="c3" value="3"><label for="c3">3</label>
+      </div>
+      <button class="btn rojo" style="width:100%;font-size:1.25rem" id="bEntrar">🎅 Entrar en la sala</button>
+    </form>
+  </section>
+
+  <!-- Juego -->
+  <section id="juego">
+    <div class="barra">
+      <div id="bolaActual"></div>
+      <div class="info">
+        <div class="hola" id="hola"></div>
+        <div class="fase" id="fase"></div>
+        <div class="previas" id="previas"></div>
+      </div>
+      <button class="btn fantasma btn-grande" id="bGrande">⛶<small>Grande</small></button>
+    </div>
+    <div class="sala" id="sala" hidden>
+      <h2>⏳ Sala de espera</h2>
+      <p>La partida empezará cuando le den a iniciar.<br>Ya estáis dentro: <span id="nSala">0</span></p>
+      <div class="nombres" id="nombresSala"></div>
+      <button class="btn fantasma" id="bCambiar">✏️ Cambiar nombre o cartones</button>
+    </div>
+    <div class="espera-msg" id="finMsg" hidden>🏆 Partida terminada. Cuando creen otra, podrás elegir de nuevo nombre y cartones.</div>
+    <div class="cartones" id="cartones"></div>
+    <div class="ayuda" id="ayuda">👆 Toca tus números cuando salgan. La línea y el bingo saltan solos: ¡gana quien antes toque!</div>
+    <div class="ganan" id="ganan"></div>
+    <button class="btn fantasma" id="bIcono" hidden>📱 Quitar la barra del todo</button>
+  </section>
+</div>
+
+<div class="gran-aviso" id="panelIphone"><div class="tarjeta" style="max-width:420px">
+  <h2 class="oro">📱 Pantalla completa en iPhone</h2>
+  <ol style="line-height:1.6;padding-left:1.3em">
+    <li>Sin cerrar este aviso, pulsa <b>Compartir</b> en Safari (puede estar dentro de <b>⋯</b>).</li>
+    <li>Elige <b>Añadir a pantalla de inicio</b>. Si sale <b>Abrir como app web</b>, déjalo activado.</li>
+    <li>Abre el bingo desde el <b>icono nuevo</b>: seguirás con tu nombre y tus cartones.</li>
+  </ol>
+  <button class="btn oro" style="width:100%" id="bCerrarIphone">Cerrar</button>
+</div></div>
+<div class="gran-aviso" id="granAviso"><div><div style="font-size:3.5rem" id="gaEmo">🎉</div><div class="t" id="gaT"></div><div class="q" id="gaQ"></div></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/comun.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+let yo = null;            // { token, nombre }
+let cartones = [];
+let partida = 0;
+let est = null;
+let marcas = new Set();   // números que ha tocado el jugador
+
+const guardado = JSON.parse(localStorage.getItem('bingoNV') || 'null');
+if (guardado && guardado.nombre) $('nombre').value = guardado.nombre;
+if (guardado && guardado.num) $('c' + guardado.num).checked = true;
+
+function entrar(datos) {
+  socket.emit('jugador:entrar', datos, (r) => {
+    if (!r.ok) {
+      volverAEntrada();
+      if (r.caducado) aviso('🎄 Hay una partida nueva: elige nombre y cartones'); else aviso(r.error, true);
+      return;
+    }
+    yo = { token: r.token, nombre: r.nombre };
+    localStorage.setItem('bingoNV', JSON.stringify({ ...yo, num: r.cartones.length }));
+    recibirCartones(r);
+    $('entrada').style.display = 'none'; $('juego').style.display = 'block';
+    $('hola').textContent = '¡Hola, ' + r.nombre + '! 🎄';
+    mantenerPantalla();
+  });
+}
+// Olvida al jugador, pero deja escritos su nombre y nº de cartones para que pueda cambiarlos
+function volverAEntrada() {
+  const g = JSON.parse(localStorage.getItem('bingoNV') || 'null');
+  if (g) {
+    delete g.token; localStorage.setItem('bingoNV', JSON.stringify(g));
+    if (g.nombre) $('nombre').value = g.nombre;
+    if (g.num) $('c' + g.num).checked = true;
+  }
+  yo = null; cartones = []; marcas = new Set();
+  cerrarPanelIphone();
+  $('cartones').innerHTML = ''; $('bolaActual').innerHTML = '';
+  $('granAviso').classList.remove('ver');
+  mostrarEntrada();
+  scrollTo(0, 0);
+}
+function mostrarEntrada() { $('entrada').style.display = 'block'; $('juego').style.display = 'none'; }
+
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const nombre = $('nombre').value.trim();
+  if (!nombre) return;
+  entrar({ nombre, cartones: document.querySelector('input[name=c]:checked').value });
+};
+
+socket.on('connect', () => {
+  $('desc').style.display = 'none';
+  const g = JSON.parse(localStorage.getItem('bingoNV') || 'null');
+  const enlace = location.hash.match(/^#j=([\w-]+)$/);   // icono de iPhone: trae al jugador en la dirección
+  const token = (g && g.token) || (enlace && enlace[1]);
+  if (token) entrar({ token, marcas: [...marcas] });   // volver a entrar tras recargar o perder conexión
+});
+socket.on('disconnect', () => { if (yo) $('desc').style.display = 'block'; });
+
+function recibirCartones(r) {
+  marcas = new Set([...marcas, ...r.marcas]);
+  partida = r.partida; cartones = r.cartones; pintarCartones();
+}
+socket.on('fuera', () => { if (yo) volverAEntrada(); });
+socket.on('nueva', () => aviso('🎁 ¡Nueva partida! Elige nombre y cartones'));
+socket.on('estado', (e) => { est = e; if (yo) pintar(); });
+socket.on('bola', (n) => {
+  if (!yo) return;
+  const b = $('bolaActual'); b.innerHTML = ''; const a = crearAdorno(n, 78); a.classList.add('aparece'); b.appendChild(a);
+  if (navigator.vibrate) navigator.vibrate(40);
+});
+socket.on('anuncio', (a) => {
+  if (!yo) return;
+  if (a.tipo === 'inicio') { aviso('🎄 ¡Empieza la partida! A por la línea'); return; }
+  const soyYo = a.nombre === yo.nombre;
+  const ga = $('granAviso'); ga.className = 'gran-aviso ver ' + a.tipo;
+  $('gaT').textContent = a.tipo === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
+  $('gaEmo').textContent = a.tipo === 'bingo' ? '🎆🥂🎆' : '🎄✨';
+  $('gaQ').textContent = soyYo ? (a.tipo === 'bingo' ? '¡Has ganado! 🏆' : '¡Enhorabuena, has hecho línea!') : a.nombre + (a.tipo === 'bingo' ? ' ha hecho bingo' : ' hizo línea');
+  if (soyYo) confeti(a.tipo === 'bingo' ? 6 : 3, a.tipo === 'bingo');
+  if (navigator.vibrate) navigator.vibrate(soyYo ? [200, 80, 200, 80, 400] : [120, 60, 120]);
+  clearTimeout(ga._t); ga._t = setTimeout(() => ga.classList.remove('ver'), 4500);
+});
+$('granAviso').onclick = () => $('granAviso').classList.remove('ver');
+
+// --- Cartones ---
+function pintarCartones() {
+  const cont = $('cartones'); cont.innerHTML = '';
+  const deco = ['❄', '★', '🎄', '✦', '🔔'];
+  cartones.forEach((carton, ci) => {
+    const div = document.createElement('div'); div.className = 'carton';
+    div.innerHTML = `<div class="cab"><span>🎄 Cartón ${ci + 1}</span><span>Nochevieja 2026</span></div><div class="rejilla"></div>`;
+    const rej = div.querySelector('.rejilla');
+    carton.forEach((fila, fi) => fila.forEach((n, k) => {
+      const c = document.createElement('div');
+      if (n) { c.className = 'celda num'; c.textContent = n; c.dataset.n = n; c.dataset.f = ci + '-' + fi; c.onclick = () => tocar(n); }
+      else { c.className = 'celda hueco'; c.textContent = deco[(fi * 9 + k + ci) % deco.length]; }
+      rej.appendChild(c);
+    }));
+    cont.appendChild(div);
+  });
+  pintar();
+}
+function tocar(n) {
+  if (!est || (est.fase !== 'linea' && est.fase !== 'bingo') || marcas.has(n)) return;
+  if (!est.bolas.includes(n)) { aviso('El ' + n + ' todavía no ha salido', true, 1800); return; }
+  marcas.add(n);
+  // Sin conexión se envía al volver a entrar
+  if (socket.connected) socket.emit('jugador:marcar', n);
+  pintar();
+}
+
+function pintar() {
+  if (!est) return;
+  document.querySelectorAll('.celda.num').forEach((c) => c.classList.toggle('marcada', marcas.has(+c.dataset.n)));
+  document.querySelectorAll('.carton').forEach((div, ci) => {
+    const carton = cartones[ci]; if (!carton) return;
+    const completo = carton.flat().filter(Boolean).every((n) => marcas.has(n));
+    div.classList.toggle('fila-completa', completo);
+  });
+
+  const ult = est.bolas[est.bolas.length - 1];
+  const b = $('bolaActual');
+  if (!b.firstChild || b.querySelector('span').textContent != (ult || '?')) { b.innerHTML = ''; b.appendChild(crearAdorno(ult || 0, 78)); }
+  const p = $('previas'); p.innerHTML = '';
+  est.bolas.slice(-6, -1).reverse().forEach((n) => p.appendChild(crearAdorno(n, 28)));
+
+  const textos = { espera: '⏳ Esperando a que empiece…', linea: '🎯 ¡A por la LÍNEA!', bingo: '🔥 ¡A por el BINGO!', fin: '🏆 Partida terminada' };
+  $('fase').textContent = textos[est.fase] + (est.bolas.length ? ` · bola ${est.bolas.length}` : '');
+  const espera = est.fase === 'espera';
+  $('sala').hidden = !espera;
+  $('finMsg').hidden = est.fase !== 'fin';
+  $('ayuda').hidden = est.fase === 'fin';
+  if (espera) {
+    $('nSala').textContent = est.sala.length;
+    const ns = $('nombresSala'); ns.innerHTML = '';
+    for (const n of est.sala) { const s = document.createElement('span'); s.textContent = n; if (n === yo.nombre) s.className = 'yo'; ns.appendChild(s); }
+  }
+
+  const g = $('ganan'); g.innerHTML = '';
+  if (est.ganadoresLinea.length) { const d = document.createElement('div'); d.textContent = '✨ Línea: ' + est.ganadoresLinea.join(', '); g.appendChild(d); }
+  if (est.ganadoresBingo.length) { const d = document.createElement('div'); d.textContent = '🏆 Bingo: ' + est.ganadoresBingo.join(', '); g.appendChild(d); }
+}
+
+$('bCambiar').onclick = () => socket.emit('jugador:salir');
+
+// --- Cartón en grande (sin la barra del navegador) ---
+const raiz = document.documentElement;
+const comoApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const pedirCompleta = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+const enCompleta = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+// iPhone no deja poner una web a pantalla completa: se agranda el cartón y la barra se esconde al deslizar
+const esIphone = !comoApp && !pedirCompleta;
+let grandeIphone = false;
+raiz.classList.toggle('iphone', esIphone);
+$('bIcono').hidden = !esIphone;
+function ajustarGrande() {
+  const grande = enCompleta() || grandeIphone;
+  raiz.classList.toggle('grande', comoApp || grande);
+  $('bGrande').hidden = comoApp;
+  $('bGrande').innerHTML = grande ? '✕<small>Salir</small>' : '⛶<small>Grande</small>';
+}
+$('bGrande').onclick = async () => {
+  if (enCompleta()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  if (esIphone) {
+    grandeIphone = !grandeIphone;
+    ajustarGrande();
+    if (grandeIphone) aviso('📱 Pon el móvil de lado y desliza hacia arriba para esconder la barra', false, 5000);
+    else scrollTo(0, 0);
+    return;
+  }
+  try {
+    await pedirCompleta.call(raiz);
+  } catch (e) {
+    aviso('Tu navegador no deja poner la pantalla completa', true);
+  }
+};
+$('bIcono').onclick = () => {
+  // Solo mientras se ve el aviso, para que nadie comparta sin querer un enlace con su jugador
+  history.replaceState(null, '', '#j=' + yo.token);
+  $('panelIphone').classList.add('ver');
+};
+function cerrarPanelIphone() {
+  $('panelIphone').classList.remove('ver');
+  if (location.hash) history.replaceState(null, '', location.pathname);
+}
+$('bCerrarIphone').onclick = cerrarPanelIphone;
+document.addEventListener('fullscreenchange', ajustarGrande);
+document.addEventListener('webkitfullscreenchange', ajustarGrande);
+ajustarGrande();
+
+// Evitar que el móvil apague la pantalla (solo funciona con enlace https)
+let wl = null;
+async function mantenerPantalla() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.onrelease = () => { wl = null; }; } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && yo) mantenerPantalla(); });
+</script>
+</body>
+</html>

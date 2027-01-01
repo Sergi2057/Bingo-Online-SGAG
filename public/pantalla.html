@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Online SGAG · Pantalla</title>
+<link rel="stylesheet" href="/estilo.css">
+<style>
+  body { height: 100vh; overflow: hidden; }
+  .app { height: 100vh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 1.2vh 2vw 0.6vh;
+  }
+  header h1 { font-size: clamp(1.6rem, 3.6vh, 2.8rem); letter-spacing: 0.5px; text-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  header h1 small { font: 600 0.55em var(--texto); color: var(--oro-2); margin-left: 10px; letter-spacing: 2px; }
+  .estado {
+    font: 800 clamp(0.9rem, 2.1vh, 1.3rem) var(--texto); padding: 0.5em 1.1em; border-radius: 999px;
+    background: var(--panel); border: 2px solid var(--borde); white-space: nowrap;
+  }
+  .estado.linea { border-color: var(--oro); color: var(--oro); }
+  .estado.bingo { border-color: var(--rojo-2); color: #ffb3b9; }
+  .estado.fin { background: var(--oro); color: var(--tinta); }
+
+  main { display: grid; grid-template-columns: minmax(250px, 24vw) minmax(0, 1fr) minmax(220px, 20vw); gap: 1.6vw; padding: 1vh 2vw 2vh; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 18px; padding: 1.6vh 1.2vw; backdrop-filter: blur(3px); min-height: 0; }
+
+  /* Columna izquierda */
+  .izq { display: flex; flex-direction: column; align-items: center; gap: 1vh; overflow: hidden; }
+  .bola-grande { display: grid; place-items: center; min-height: 31vh; }
+  .contador { opacity: .8; font-weight: 600; }
+  .ultimas { display: flex; gap: 0.6vw; justify-content: center; min-height: 8vh; align-items: flex-end; }
+  .ultimas .adorno { opacity: .85; }
+  .controles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: auto; }
+  .controles .ancho { grid-column: 1 / -1; font-size: 1.25rem; padding: 0.9em; }
+  .controles #bNueva.fantasma { font-size: 1rem; padding: .6em; }
+  .controles #bNueva.oro { order: -1; }
+  .controles select { font: 600 0.95rem var(--texto); border-radius: 10px; padding: 0 6px; background: var(--noche-2); color: white; border: 1px solid var(--borde); }
+  .fila-auto { display: flex; gap: 6px; }
+  .fila-auto .btn { flex: 1; }
+  .atajos { font-size: .75rem; opacity: .55; text-align: center; grid-column: 1 / -1; }
+
+  /* Tablero */
+  .tablero { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(9, 1fr); gap: 0.8vh 0.6vw; height: 100%; }
+  .tablero div { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; }
+  .tablero span {
+    width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 50%; display: grid; place-items: center;
+    font: 800 min(42cqh, 42cqw) var(--texto); color: rgba(255,255,255,.28);
+    background: rgba(255,255,255,.04); border: 2px solid rgba(255,255,255,.08); transition: all .4s;
+  }
+  .tablero div.sale span { color: var(--tinta); background: radial-gradient(circle at 35% 30%, #fff6cf, var(--oro) 60%, #b8860b); border-color: var(--oro-2); box-shadow: 0 0 14px rgba(244,196,48,.45); }
+  .tablero div.ultima span { background: radial-gradient(circle at 35% 30%, #ff9a9a, var(--rojo-2) 50%, var(--rojo)); color: white; border-color: white; animation: latido 1.2s infinite; }
+  @keyframes latido { 50% { transform: scale(1.12); box-shadow: 0 0 26px rgba(230,57,70,.8); } }
+
+  /* Derecha */
+  .der { display: flex; flex-direction: column; gap: 1.2vh; }
+  .qr { background: white; border-radius: 14px; padding: 10px; text-align: center; color: var(--tinta); }
+  .qr img { width: 100%; max-width: 24vh; display: block; margin: 0 auto; }
+  .qr .url { font: 800 clamp(.8rem, 1.8vh, 1.1rem) ui-monospace, monospace; word-break: break-all; color: var(--pino); margin-top: 4px; }
+  .qr .instr { font-size: .8rem; font-weight: 600; color: #555; }
+  .ganadores { display: grid; gap: 6px; }
+  .ganadores div { background: rgba(244,196,48,.13); border: 1px solid rgba(244,196,48,.4); border-radius: 10px; padding: 6px 10px; font-weight: 700; }
+  .ganadores div b { color: var(--oro); }
+  .jug-cab { display: flex; justify-content: space-between; align-items: baseline; }
+  .jug-cab h3 { font-size: 1.15rem; }
+  .jug-cab span { font-weight: 800; color: var(--oro); font-size: 1.2rem; }
+  .jugadores { list-style: none; margin: 6px 0 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; columns: 2; column-gap: 10px; }
+  .jugadores li { font-size: clamp(.8rem, 1.7vh, 1rem); padding: 3px 0; break-inside: avoid; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jugadores li.off { opacity: .4; text-decoration: line-through; }
+
+  /* Anuncio a pantalla completa */
+  .anuncio {
+    position: fixed; inset: 0; z-index: 40; display: none; place-items: center; text-align: center;
+    background: radial-gradient(circle, rgba(10,26,47,.85), rgba(10,26,47,.97)); cursor: pointer;
+  }
+  .anuncio.ver { display: grid; animation: aparece .6s; }
+  .anuncio .tipo { font: 900 clamp(4rem, 18vh, 12rem) var(--titulo); line-height: 1; color: var(--oro); text-shadow: 0 0 40px rgba(244,196,48,.6), 0 6px 0 #8a6a00; letter-spacing: 4px; }
+  .anuncio.bingo .tipo { color: #ff4d5e; text-shadow: 0 0 50px rgba(230,57,70,.8), 0 6px 0 #6d0617; }
+  .anuncio .quien { font: 800 clamp(2rem, 8vh, 5rem) var(--texto); margin-top: 3vh; }
+  .anuncio .sub { margin-top: 3vh; opacity: .6; }
+  .anuncio .emojis { font-size: 10vh; }
+
+  .bloqueo { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; background: var(--noche); padding: 30px; text-align: center; font-size: 1.3rem; }
+</style>
+</head>
+<body>
+<div class="guirnalda"></div>
+<div class="app capa">
+  <header>
+    <h1>🎄 Bingo Online SGAG <small>2026 · 🥂</small></h1>
+    <div class="estado" id="estado">Esperando jugadores…</div>
+  </header>
+  <div></div>
+  <main>
+    <section class="panel izq">
+      <div class="bola-grande" id="bolaGrande"></div>
+      <div class="contador" id="contador">Bola 0 de 90</div>
+      <div class="ultimas" id="ultimas"></div>
+      <div class="controles">
+        <button class="btn oro ancho" id="bEmpezar">▶ Iniciar partida</button>
+        <button class="btn rojo ancho" id="bSacar" hidden>🎱 Sacar bola</button>
+        <div class="fila-auto" style="grid-column:1/-1">
+          <button class="btn" id="bAuto">⏵ Automático</button>
+          <select id="sSeg" title="Segundos entre bolas">
+            <option value="5">5 s</option><option value="8" selected>8 s</option>
+            <option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option>
+          </select>
+        </div>
+        <button class="btn fantasma" id="bVoz">🔊 Voz: sí</button>
+        <button class="btn fantasma" id="bPantalla">⛶ Pantalla completa</button>
+        <button class="btn fantasma ancho" id="bNueva">🔄 Crear otra partida</button>
+        <div class="atajos">Atajos: <b>Espacio</b> sacar bola · <b>A</b> automático · <b>F</b> pantalla completa</div>
+      </div>
+    </section>
+
+    <section class="panel" style="overflow:hidden;min-width:0"><div class="tablero" id="tablero"></div></section>
+
+    <section class="der">
+      <div class="qr">
+        <div class="instr">📱 Escanea o entra en:</div>
+        <img id="qr" alt="Código QR para unirse">
+        <div class="url" id="url">…</div>
+      </div>
+      <div class="ganadores" id="ganadores"></div>
+      <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div class="jug-cab"><h3>🎅 Jugadores</h3><span id="nJug">0</span></div>
+        <ul class="jugadores" id="jugadores"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="anuncio" id="anuncio">
+  <div>
+    <div class="emojis" id="anEmo">🎉</div>
+    <div class="tipo" id="anTipo">¡LÍNEA!</div>
+    <div class="quien" id="anQuien"></div>
+    <div class="sub">Pulsa en cualquier sitio para seguir</div>
+  </div>
+</div>
+<div class="bloqueo" id="bloqueo"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/comun.js"></script>
+<script>
+const socket = io();
+let est = null;
+let voz = true;
+
+// --- Tablero 1..90 ---
+const tablero = document.getElementById('tablero');
+for (let n = 1; n <= 90; n++) { const d = document.createElement('div'); d.id = 'n' + n; const sp = document.createElement('span'); sp.textContent = n; d.appendChild(sp); tablero.appendChild(d); }
+
+// --- Voz ---
+function decir(texto) {
+  if (!voz || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-ES'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('es'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// --- Conexión como pantalla ---
+socket.on('connect', () => {
+  socket.emit('host:entrar', (r) => {
+    const b = document.getElementById('bloqueo');
+    if (!r.ok) { b.textContent = '⚠️ ' + r.error; b.style.display = 'grid'; return; }
+    b.style.display = 'none';
+    ponerEnlace(r.enlace, r.internet);
+  });
+});
+socket.on('enlace', (r) => ponerEnlace(r.enlace, r.internet));
+function ponerEnlace(enlace, internet) {
+  document.getElementById('url').textContent = enlace.replace(/^https?:\/\//, '');
+  document.getElementById('qr').src = '/qr.svg?t=' + Date.now();
+  document.querySelector('.qr .instr').textContent = internet ? '📱 Escanea (vale con datos móviles):' : '📱 Conéctate al WiFi y escanea:';
+}
+
+socket.on('estado', (e) => { est = e; pintar(); });
+socket.on('bola', (n) => {
+  const g = document.getElementById('bolaGrande');
+  g.innerHTML = ''; const a = crearAdorno(n, Math.min(innerHeight * 0.25, 280)); a.classList.add('aparece'); g.appendChild(a);
+  decir(`El ${n}`);
+});
+socket.on('anuncio', (a) => {
+  if (a.tipo === 'inicio') { decir('¡Empieza la partida! Vamos a por la línea.'); aviso('🎄 ¡Empieza la partida!'); return; }
+  mostrarAnuncio(a);
+});
+socket.on('nueva', () => { document.getElementById('bolaGrande').innerHTML = ''; cerrarAnuncios(); });
+socket.on('jugadores', (lista) => {
+  const ul = document.getElementById('jugadores'); ul.innerHTML = '';
+  for (const j of lista) {
+    const li = document.createElement('li');
+    if (!j.online) li.className = 'off';
+    li.textContent = (j.online ? '⭐ ' : '') + j.nombre;
+    if (!j.online) { li.title = 'Desconectado · doble clic para quitar'; li.ondblclick = () => socket.emit('host:expulsar', j.nombre); }
+    ul.appendChild(li);
+  }
+  document.getElementById('nJug').textContent = lista.filter(j => j.online).length;
+});
+
+// --- Anuncios en cola ---
+const cola = []; let mostrando = false;
+function mostrarAnuncio(a) { cola.push(a); if (!mostrando) siguiente(); }
+function siguiente() {
+  const a = cola.shift(); const el = document.getElementById('anuncio');
+  if (!a) { mostrando = false; el.classList.remove('ver'); return; }
+  mostrando = true;
+  el.className = 'anuncio ver ' + a.tipo;
+  document.getElementById('anTipo').textContent = a.tipo === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
+  document.getElementById('anEmo').textContent = a.tipo === 'bingo' ? '🎆🥂🎆' : '🎄✨🎄';
+  document.getElementById('anQuien').textContent = a.nombre + (a.tipo === 'bingo' ? ' ha hecho bingo' : ' hizo línea');
+  confeti(a.tipo === 'bingo' ? 7 : 4, a.tipo === 'bingo');
+  decir(a.tipo === 'bingo' ? `¡Bingo! ¡${a.nombre} ha hecho bingo!` : `¡Línea! ¡${a.nombre} hizo línea!`);
+  clearTimeout(el._t); el._t = setTimeout(siguiente, a.tipo === 'bingo' ? 12000 : 7000);
+}
+function cerrarAnuncios() { cola.length = 0; clearTimeout(document.getElementById('anuncio')._t); siguiente(); }
+document.getElementById('anuncio').onclick = () => { clearTimeout(document.getElementById('anuncio')._t); siguiente(); };
+
+// --- Pintar estado ---
+function pintar() {
+  if (!est) return;
+  const s = new Set(est.bolas), ult = est.bolas[est.bolas.length - 1];
+  for (let n = 1; n <= 90; n++) { const d = document.getElementById('n' + n); d.className = s.has(n) ? (n === ult ? 'sale ultima' : 'sale') : ''; }
+  document.getElementById('contador').textContent = `Bola ${est.bolas.length} de 90`;
+  if (!ult) { const g = document.getElementById('bolaGrande'); if (!g.firstChild) g.appendChild(crearAdorno(0, Math.min(innerHeight * 0.25, 280))); }
+  else if (!document.getElementById('bolaGrande').firstChild || document.querySelector('#bolaGrande span').textContent != ult) {
+    const g = document.getElementById('bolaGrande'); g.innerHTML = ''; g.appendChild(crearAdorno(ult, Math.min(innerHeight * 0.25, 280)));
+  }
+  const u = document.getElementById('ultimas'); u.innerHTML = '';
+  est.bolas.slice(-6, -1).reverse().forEach((n, i) => u.appendChild(crearAdorno(n, Math.max(34, innerHeight * 0.065 - i * 4))));
+
+  const e = document.getElementById('estado');
+  const textos = { espera: `⏳ Sala de espera · ${est.numJugadores} dentro`, linea: '🎯 Jugando a LÍNEA', bingo: '🔥 Jugando a BINGO', fin: '🏆 ¡Partida terminada!' };
+  e.textContent = textos[est.fase]; e.className = 'estado ' + est.fase;
+
+  const jugando = est.fase === 'linea' || est.fase === 'bingo';
+  document.getElementById('bEmpezar').hidden = est.fase !== 'espera';
+  document.getElementById('bEmpezar').disabled = !est.numJugadores;
+  document.getElementById('bSacar').hidden = !jugando;
+  const bn = document.getElementById('bNueva');   // al acabar pasa a ser el botón principal
+  bn.hidden = est.fase === 'espera';
+  bn.className = 'btn ancho ' + (est.fase === 'fin' ? 'oro' : 'fantasma');
+  document.getElementById('bSacar').disabled = !jugando || est.bolas.length >= 90;
+  document.getElementById('bAuto').disabled = !jugando;
+  document.getElementById('bAuto').textContent = est.auto ? '⏸ Pausar' : '⏵ Automático';
+  document.getElementById('bAuto').className = 'btn' + (est.auto ? ' oro' : '');
+  document.getElementById('sSeg').value = String(est.segundos);
+
+  const g = document.getElementById('ganadores'); g.innerHTML = '';
+  if (est.ganadoresLinea.length) { const d = document.createElement('div'); d.innerHTML = '<b>Línea:</b> '; d.append(est.ganadoresLinea.join(', ')); g.appendChild(d); }
+  if (est.ganadoresBingo.length) { const d = document.createElement('div'); d.innerHTML = '<b>🏆 Bingo:</b> '; d.append(est.ganadoresBingo.join(', ')); g.appendChild(d); }
+}
+
+// --- Controles ---
+const $ = (id) => document.getElementById(id);
+$('bEmpezar').onclick = () => socket.emit('host:empezar');
+$('bSacar').onclick = () => socket.emit('host:sacar');
+$('bAuto').onclick = () => socket.emit('host:auto', { on: !est.auto, segundos: $('sSeg').value });
+$('sSeg').onchange = () => socket.emit('host:auto', { on: est.auto, segundos: $('sSeg').value });
+$('bNueva').onclick = () => {
+  $('bNueva').blur();
+  if (est.fase === 'fin' || confirm('La partida está a medias. ¿Crear otra? Todos volverán a elegir nombre y cartones.')) socket.emit('host:nueva');
+};
+$('bVoz').onclick = () => { voz = !voz; $('bVoz').textContent = voz ? '🔊 Voz: sí' : '🔇 Voz: no'; if (voz) decir('Voz activada'); };
+$('bPantalla').onclick = pantallaCompleta;
+function pantallaCompleta() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+addEventListener('keydown', (ev) => {
+  if (ev.target.tagName === 'SELECT') return;
+  if (ev.code === 'Space') { ev.preventDefault(); if (mostrando) { clearTimeout($('anuncio')._t); siguiente(); } else if (est && est.fase === 'espera') $('bEmpezar').click(); else socket.emit('host:sacar'); }
+  if (ev.key === 'a' || ev.key === 'A') $('bAuto').click();
+  if (ev.key === 'f' || ev.key === 'F') pantallaCompleta();
+});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>

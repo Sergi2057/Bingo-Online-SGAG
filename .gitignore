@@ -1,0 +1,9 @@
+# Se descarga solo al arrancar por primera vez
+node_modules/
+
+# Registros y archivos del sistema
+*.log
+.env
+.DS_Store
+Thumbs.db
+desktop.ini

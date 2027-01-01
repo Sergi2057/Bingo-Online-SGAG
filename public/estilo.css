@@ -1,0 +1,129 @@
+/* ====== Bingo Online SGAG · estilos comunes ====== */
+:root {
+  --noche: #0a1a2f;
+  --noche-2: #10284a;
+  --pino: #0f5132;
+  --pino-2: #1c7a4c;
+  --rojo: #c8102e;
+  --rojo-2: #e63946;
+  --oro: #f4c430;
+  --oro-2: #ffe08a;
+  --nieve: #f8fbff;
+  --tinta: #1b1b1b;
+  --borde: rgba(255, 255, 255, 0.14);
+  --panel: rgba(255, 255, 255, 0.07);
+  --titulo: Georgia, 'Times New Roman', serif;
+  --texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+html { overflow-x: hidden; }
+body {
+  font-family: var(--texto);
+  color: var(--nieve);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(244, 196, 48, 0.12), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(200, 16, 46, 0.18), transparent 55%),
+    linear-gradient(180deg, var(--noche) 0%, var(--noche-2) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+#nieve { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.capa { position: relative; z-index: 1; }
+
+h1, h2, h3 { font-family: var(--titulo); font-weight: 700; margin: 0; }
+.oro { color: var(--oro); }
+
+/* Guirnalda de luces */
+.guirnalda {
+  height: 22px; position: relative; z-index: 2; overflow: hidden;
+  background: radial-gradient(circle at 50% -60%, transparent 18px, #2b4a2f 19px, #2b4a2f 21px, transparent 22px) 0 0/44px 22px repeat-x;
+}
+.guirnalda i {
+  position: absolute; top: 9px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  animation: brillo 1.6s infinite alternate;
+}
+@keyframes brillo { from { opacity: 0.35; filter: none; } to { opacity: 1; filter: drop-shadow(0 0 6px currentColor); } }
+
+/* Botones */
+.btn {
+  font: 700 1rem var(--texto); cursor: pointer; border: 0; border-radius: 12px;
+  padding: 0.75em 1.1em; color: white; background: var(--pino-2);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); transition: transform 0.08s, filter 0.15s;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+.btn.rojo { background: var(--rojo); }
+.btn.oro { background: var(--oro); color: var(--tinta); }
+.btn.fantasma { background: transparent; border: 1px solid var(--borde); box-shadow: none; }
+
+/* Bola tipo adorno de Navidad */
+.adorno {
+  --t: 120px;
+  width: var(--t); height: calc(var(--t) * 1.18); position: relative; display: inline-block; flex: none;
+}
+.adorno::before { /* capuchón */
+  content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: 26%; height: 14%; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #a07c1c, var(--oro-2), #a07c1c);
+}
+.adorno::after { /* anilla */
+  content: ''; position: absolute; left: 50%; top: -9%; transform: translateX(-50%);
+  width: 12%; height: 12%; border: 2px solid var(--oro); border-radius: 50%;
+}
+.adorno .esfera {
+  position: absolute; left: 0; bottom: 0; width: var(--t); height: var(--t); border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ff8a8a 0%, var(--rojo-2) 22%, var(--rojo) 55%, #6d0617 100%);
+  display: grid; place-items: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset -6px -10px 20px rgba(0, 0, 0, 0.25);
+}
+.adorno .esfera span {
+  width: 62%; height: 62%; border-radius: 50%; background: var(--nieve); color: var(--tinta);
+  display: grid; place-items: center; font: 800 calc(var(--t) * 0.34) var(--texto);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.15);
+}
+.adorno.verde .esfera { background: radial-gradient(circle at 32% 28%, #8ee6b0 0%, #2fa36b 22%, var(--pino) 60%, #062a19 100%); }
+.adorno.oro .esfera { background: radial-gradient(circle at 32% 28%, #fff3c4 0%, var(--oro) 30%, #b8860b 70%, #6b4d05 100%); }
+.adorno.azul .esfera { background: radial-gradient(circle at 32% 28%, #a9d4ff 0%, #3a86d6 25%, #174a8c 65%, #0a2347 100%); }
+.adorno.vacio .esfera span { color: #bbb; }
+.aparece { animation: aparece 0.7s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes aparece { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Cartón */
+.carton {
+  background: var(--nieve); color: var(--tinta); border-radius: 14px; padding: 8px;
+  border: 4px solid var(--rojo); position: relative;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  background-image: repeating-linear-gradient(45deg, rgba(200, 16, 46, 0.05) 0 10px, transparent 10px 20px);
+}
+.carton .cab {
+  display: flex; justify-content: space-between; align-items: center;
+  font: 700 0.8rem var(--titulo); color: var(--rojo); padding: 0 4px 6px;
+}
+.carton .rejilla { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+.celda {
+  aspect-ratio: 1 / 1.05; border-radius: 7px; display: grid; place-items: center;
+  font: 800 clamp(0.95rem, 4.6vw, 1.5rem) var(--texto); position: relative; user-select: none;
+}
+.celda.num { background: white; border: 2px solid #d9d9d9; cursor: pointer; }
+.celda.hueco { background: var(--pino); color: rgba(255, 255, 255, 0.55); font-size: clamp(0.6rem, 3vw, 0.95rem); }
+.celda.hueco:nth-child(3n) { background: var(--rojo); }
+.celda.hueco:nth-child(4n) { background: var(--pino-2); }
+.celda.marcada::after {
+  content: ''; position: absolute; inset: 8%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 120, 120, 0.9), rgba(200, 16, 46, 0.78));
+  mix-blend-mode: multiply; animation: sello 0.25s ease-out;
+}
+@keyframes sello { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.fila-completa .celda.num { border-color: var(--oro); box-shadow: 0 0 0 2px var(--oro) inset; }
+
+/* Avisos */
+.toast-caja { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 50; display: grid; gap: 8px; width: min(92vw, 440px); }
+.toast {
+  background: rgba(10, 26, 47, 0.96); border: 2px solid var(--oro); border-radius: 14px; padding: 12px 16px;
+  font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); animation: aparece 0.5s;
+}
+.toast.error { border-color: var(--rojo-2); }
+
+#confeti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }

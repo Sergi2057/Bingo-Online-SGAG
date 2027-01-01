@@ -1,0 +1,16 @@
+{
+  "name": "bingo-online-sgag",
+  "version": "1.0.0",
+  "description": "Bingo multijugador para jugar desde el móvil, por internet o por wifi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "internet": "node server.js --internet"
+  },
+  "dependencies": {
+    "cloudflared": "^0.7.3",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

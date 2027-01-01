@@ -1,0 +1,4 @@
+# Windows necesita CRLF en los .bat; Mac y Linux, LF en los .command
+* text=auto
+*.bat text eol=crlf
+*.command text eol=lf

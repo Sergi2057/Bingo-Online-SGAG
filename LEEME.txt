@@ -1,0 +1,85 @@
+=====================================================
+   🎄  BINGO ONLINE SGAG  🎄   (gratis, hasta ~100 jugadores)
+=====================================================
+
+QUÉ ES
+------
+Tu ordenador es el servidor y la PANTALLA del bingo (ponlo en la tele si
+puedes). Cada familiar entra desde su móvil con un enlace o escaneando el QR,
+escribe su nombre, elige 1, 2 o 3 cartones y a jugar. Cuando alguien
+completa LÍNEA o BINGO, el servidor lo comprueba y en la pantalla sale
+"¡Fulanito hizo línea!" con confeti y voz.
+
+
+1) UNA SOLA VEZ: INSTALAR NODE.JS
+---------------------------------
+Descárgalo gratis desde https://nodejs.org (botón "LTS") e instálalo con las
+opciones por defecto.
+
+La primera vez que arranques el bingo hace falta internet, porque se
+descargan las piezas que necesita (tarda 1 minuto). Hazlo antes de la fiesta
+para probarlo.
+
+
+2) ARRANCAR (elige uno)
+-----------------------
+ A) TODOS EN EL MISMO WIFI        -> doble clic en  INICIAR-WIFI.bat
+ B) SIN WIFI / CON DATOS MÓVILES  -> doble clic en  INICIAR-INTERNET.bat
+
+ (En Mac: iniciar-wifi.command / iniciar-internet.command)
+
+Se abre una ventana negra (NO la cierres: es el servidor) y a los pocos
+segundos el navegador con la pantalla del bingo, que ya trae el QR y el
+enlace.
+
+ · Modo WIFI: Windows puede preguntar por el Firewall -> pulsa "Permitir"
+   (red privada). El enlace es del tipo http://192.168.1.X:3000
+
+ · Modo INTERNET: usa un túnel gratuito de Cloudflare (sin cuenta). El
+   ordenador necesita internet (sirve compartir datos desde tu móvil;
+   gasta muy poco). El enlace es tipo https://palabras-raras.trycloudflare.com
+   y CAMBIA cada vez que arrancas, así que mándalo cuando ya esté abierto
+   (o que escaneen el QR de la pantalla).
+
+
+3) CÓMO SE JUEGA
+----------------
+ Pantalla (en tu ordenador):
+   ▶ Iniciar partida  -> cuando ya estén todos en la sala de espera
+   🎱 Sacar bola       -> o tecla ESPACIO
+   ⏵ Automático       -> saca bolas solo cada X segundos (tecla A)
+   🔊 Voz              -> el ordenador lee los números en voz alta
+   🔄 Crear otra partida -> vacía la lista y todos vuelven a elegir nombre
+                          y número de cartones
+   Tecla F             -> pantalla completa
+   Doble clic en un jugador desconectado (tachado) lo quita de la lista.
+
+ Móviles:
+   - Al entrar se espera en la sala hasta que se inicie la partida. Ahí se
+     puede cambiar el nombre o el número de cartones.
+   - Cada uno toca sus números cuando van saliendo. Solo se marcan los que
+     ya han salido.
+   - Botón ⛶ Grande: quita la barra del navegador. Con el móvil de lado, el
+     cartón llena la pantalla. En iPhone agranda el cartón y la barra se
+     esconde al deslizar hacia arriba. Para quitarla del todo, botón "Quitar
+     la barra del todo" (debajo de los cartones) y seguir los pasos.
+   - No hay que cantar nada: la LÍNEA y el BINGO saltan solos al tocar el
+     último número que falta.
+   - Si alguien recarga la página o se queda sin cobertura, vuelve a entrar
+     solo con el mismo nombre y los mismos cartones.
+
+ Reglas: bingo español de 90 bolas. Primero se juega a LÍNEA (una fila
+ completa de un cartón) y luego a BINGO (el cartón entero). Si dos personas
+ coinciden con la misma bola, gana la que antes toque el número.
+
+ Solo el ordenador del servidor puede controlar la partida: aunque un primo
+ abra /pantalla desde su móvil, no puede sacar bolas.
+
+
+PROBLEMAS TÍPICOS
+-----------------
+ · "No carga en el móvil" (modo WIFI): comprueba que el móvil está en el
+   mismo WiFi (no con datos) y que diste permiso en el Firewall.
+   Si no, usa el modo INTERNET.
+ · "El puerto 3000 está ocupado": cierra la otra ventana negra del bingo.
+ · Para apagarlo: cierra la ventana negra (o Ctrl + C).
